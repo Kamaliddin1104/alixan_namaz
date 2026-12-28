@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Namoz Vaqtlari — Время Намаза</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #f3f7f5;
+      --bg-card: #ffffff;
+      --bg-subtle: #f7faf8;
+      --bg-next: linear-gradient(90deg, #ecf7f2 0%, #ffffff 100%);
+      --bg-today-row: #e8f5ee;
+      --text-main: #132a22;
+      --text-brand: #0d3b2e;
+      --text-muted: rgba(19, 42, 34, 0.65);
+      --border-soft: rgba(13, 59, 46, 0.12);
+      --accent-dot: rgba(21, 92, 71, 0.28);
+      --input-bg: #f7faf8;
+      --compass-bg: #f7faf8;
+      --compass-label: #5b7369;
+    }
+    html.dark {
+      --bg-page: #0c1714;
+      --bg-card: #13241f;
+      --bg-subtle: #182e27;
+      --bg-next: linear-gradient(90deg, #1b3d33 0%, #13241f 100%);
+      --bg-today-row: #1d4035;
+      --text-main: #e8f2ee;
+      --text-brand: #f5dc82;
+      --text-muted: rgba(216, 233, 226, 0.68);
+      --border-soft: rgba(212, 175, 55, 0.18);
+      --accent-dot: rgba(229, 193, 88, 0.35);
+      --input-bg: #182e27;
+      --compass-bg: #182e27;
+      --compass-label: #9ab3a8;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .surface-card {
+      background: var(--bg-card);
+      border-color: var(--border-soft);
+      color: var(--text-main);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+    .surface-subtle {
+      background: var(--bg-subtle);
+      border-color: var(--border-soft);
+      color: var(--text-main);
+    }
+    .brand-text {
+      color: var(--text-brand);
+    }
+    .muted-text {
+      color: var(--text-muted);
+    }
+    .themed-input {
+      background: var(--input-bg);
+      border-color: var(--border-soft);
+      color: var(--text-main);
+    }
+    .hero-pattern {
+      background: linear-gradient(135deg, #0d3b2e 0%, #155c47 60%, #1b6b52 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    html.dark .hero-pattern {
+      background: linear-gradient(135deg, #0a2920 0%, #114032 60%, #154e3d 100%);
+      border: 1px solid rgba(212, 175, 55, 0.2);
+    }
+    .hero-pattern::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0.08;
+      background-image: radial-gradient(circle at 20% 20%, #d4af37 1.5px, transparent 1.5px),
+                        radial-gradient(circle at 80% 70%, #d4af37 2px, transparent 2px);
+      background-size: 36px 36px;
+      pointer-events: none;
+    }
+    .prayer-row {
+      background: var(--bg-card);
+      border-color: var(--border-soft);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background-color 0.25s ease;
+    }
+    .prayer-row:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(13, 59, 46, 0.12);
+    }
+    .prayer-row.is-next {
+      background: var(--bg-next);
+      border-color: #d4af37;
+      box-shadow: 0 6px 20px rgba(21, 92, 71, 0.16);
+    }
+    .lang-btn, .tab-btn, .theme-btn {
+      color: var(--text-muted);
+    }
+    .lang-btn.active, .tab-btn.active, .theme-btn.active {
+      background: #0d3b2e;
+      color: #ffffff;
+    }
+    html.dark .lang-btn.active, html.dark .tab-btn.active, html.dark .theme-btn.active {
+      background: #d4af37;
+      color: #0c1714;
+    }
+    .today-row {
+      background: var(--bg-today-row);
+      font-weight: 700;
+    }
+    #qibla-arrow-group {
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: 60px 60px;
+    }
+    #compass-circle {
+      fill: var(--compass-bg);
+      stroke: var(--border-soft);
+    }
+    #compass-e, #compass-s, #compass-w {
+      fill: var(--compass-label);
+    }
+    #compass-n {
+      fill: var(--text-brand);
+    }
+  </style>
+  <meta name="theme-color" content="#0d3b2e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Namoz Vaqtlari" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+</head>
+<body class="min-h-screen antialiased">
+  <div class="max-w-2xl mx-auto px-4 py-6 sm:py-8">
+
+    <!-- 1. ВЕРХНЯЯ ПАНЕЛЬ: Логотип, название и переключатель языков -->
+    <header class="flex items-center justify-between gap-3 mb-4">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-[#0d3b2e] text-[#e5c158] flex items-center justify-center shrink-0 shadow-sm border border-amber-300/20">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12.3 2a10 10 0 1 0 9.4 13.4 8 8 0 1 1-9.4-13.4Z"/>
+          </svg>
+        </div>
+        <h1 id="app-title" class="text-lg sm:text-xl font-bold tracking-tight brand-text truncate">
+          Время Намаза
+        </h1>
+      </div>
+
+      <div class="inline-flex surface-card p-1 rounded-xl border shadow-sm shrink-0" role="group" aria-label="Language switcher">
+        <button type="button" data-lang="uz" class="lang-btn px-2.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">Oʻz</button>
+        <button type="button" data-lang="ru" class="lang-btn px-2.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">Рус</button>
+        <button type="button" data-lang="en" class="lang-btn px-2.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition cursor-pointer">Eng</button>
+      </div>
+    </header>
+
+    <!-- 2. ВКЛАДКИ НАВИГАЦИИ: Сегодня / Календарь / Настройки -->
+    <nav class="surface-card border rounded-2xl p-1.5 grid grid-cols-3 gap-1.5 shadow-sm mb-6" aria-label="Main navigation">
+      <button type="button" data-tab="today" id="tab-today-btn" class="tab-btn rounded-xl py-2 px-2 text-xs sm:text-sm font-semibold transition cursor-pointer">
+        Сегодня
+      </button>
+      <button type="button" data-tab="calendar" id="tab-calendar-btn" class="tab-btn rounded-xl py-2 px-2 text-xs sm:text-sm font-semibold transition cursor-pointer">
+        Календарь
+      </button>
+      <button type="button" data-tab="settings" id="tab-settings-btn" class="tab-btn rounded-xl py-2 px-2 text-xs sm:text-sm font-semibold transition cursor-pointer">
+        Настройки
+      </button>
+    </nav>
+
+    <!-- СТАТУС ЗАГРУЗКИ / ОШИБКИ -->
+    <div id="status-banner" class="hidden rounded-xl px-4 py-2.5 text-xs sm:text-sm font-medium mb-4 border"></div>
+
+    <!-- ===================================================================== -->
+    <!-- ВКЛАДКА 1: СЕГОДНЯ                                                    -->
+    <!-- ===================================================================== -->
+    <main id="view-today">
+      <!-- Главная карточка: Город, избранное, местное время, дата и таймер -->
+      <section class="hero-pattern rounded-3xl p-6 sm:p-8 text-white shadow-lg mb-5">
+        <div class="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-5">
+          <div class="min-w-0">
+            <div class="flex items-center flex-wrap gap-x-2.5 gap-y-2 text-sm font-medium text-emerald-100/90">
+              <span class="flex items-center gap-1.5 min-w-0">
+                <svg class="w-4 h-4 text-[#e5c158] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+                  <circle cx="12" cy="10" r="3"/>
+                </svg>
+                <span id="city-name-text" class="truncate">Ташкент, Узбекистан</span>
+              </span>
+
+              <button id="fav-toggle-btn" type="button" class="inline-flex items-center gap-1 rounded-full bg-white/15 hover:bg-white/25 px-2.5 py-0.5 text-xs font-semibold text-[#f5dc82] transition cursor-pointer shrink-0" aria-label="Toggle favorite city">
+                <span id="fav-toggle-icon">☆</span>
+                <span id="fav-toggle-label">В избранное</span>
+              </button>
+
+              <span id="local-clock-pill" class="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-0.5 text-xs text-emerald-50 tabular-nums">
+                <span id="local-time-label">Местное время:</span>
+                <strong id="local-time-value">--:--</strong>
+              </span>
+            </div>
+
+            <p id="next-label" class="mt-4 text-xs uppercase tracking-wider font-semibold text-[#e5c158]">
+              Следующий намаз
+            </p>
+            <div class="flex items-baseline gap-3 mt-1 flex-wrap">
+              <h2 id="next-prayer-name" class="text-3xl sm:text-4xl font-extrabold tracking-tight">—</h2>
+              <span id="next-prayer-time" class="text-xl sm:text-2xl font-semibold text-emerald-100 tabular-nums">--:--</span>
+            </div>
+            <p id="date-display" class="mt-3 text-xs sm:text-sm text-emerald-100/80"></p>
+          </div>
+
+          <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-4 py-3 text-left sm:text-right shrink-0">
+            <p id="countdown-label" class="text-xs text-emerald-100/80 font-medium">До наступления</p>
+            <p id="countdown-value" class="text-2xl sm:text-3xl font-bold tracking-tight tabular-nums text-[#f5dc82] mt-0.5">--:--:--</p>
+            <p id="tz-badge" class="text-[11px] text-emerald-100/70 mt-1 truncate max-w-[180px]">Asia/Tashkent</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Избранные города -->
+      <section class="mb-5">
+        <div class="flex items-center justify-between mb-2 px-1">
+          <h3 id="favorites-heading" class="text-xs font-bold uppercase tracking-wider muted-text">
+            Избранные города
+          </h3>
+          <span id="favorites-count" class="text-xs muted-text"></span>
+        </div>
+        <div id="favorites-list" class="flex flex-wrap gap-2"></div>
+      </section>
+
+      <!-- Выбор города и GPS -->
+      <section class="surface-card rounded-2xl p-4 sm:p-5 border shadow-sm mb-6 space-y-3.5">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div class="flex-1">
+            <label for="uz-city-select" id="uz-select-label" class="block text-xs font-semibold muted-text mb-1.5">
+              Города Узбекистана
+            </label>
+            <select id="uz-city-select" class="themed-input w-full rounded-xl border px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-700/30"></select>
+          </div>
+
+          <button id="gps-btn" type="button" class="surface-subtle inline-flex items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs sm:text-sm font-semibold brand-text hover:opacity-85 transition cursor-pointer shrink-0">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>
+            </svg>
+            <span id="gps-btn-label">Моё местоположение (GPS)</span>
+          </button>
+        </div>
+
+        <form id="world-search-form" class="border-t pt-3.5" style="border-color: var(--border-soft);">
+          <p id="world-search-label" class="text-xs font-semibold muted-text mb-2">
+            Или любой город мира
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <input id="custom-city" type="text" placeholder="Город (напр. London)" class="themed-input sm:col-span-5 rounded-xl border px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700/30" required />
+            <input id="custom-country" type="text" placeholder="Страна (напр. UK)" class="themed-input sm:col-span-4 rounded-xl border px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700/30" required />
+            <button id="search-btn" type="submit" class="sm:col-span-3 rounded-xl bg-[#0d3b2e] hover:bg-[#155c47] text-white text-sm font-semibold px-4 py-2 transition cursor-pointer">
+              Показать
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Список времен намаза -->
+      <section aria-labelledby="schedule-heading" class="mb-6">
+        <div class="flex items-center justify-between mb-3 px-1">
+          <h3 id="schedule-heading" class="text-sm font-bold brand-text">Расписание на сегодня</h3>
+          <span id="hijri-display" class="text-xs font-medium muted-text"></span>
+        </div>
+
+        <div id="prayer-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </section>
+
+      <!-- Направление Киблы -->
+      <section class="surface-card rounded-2xl p-5 border shadow-sm">
+        <div class="flex flex-col sm:flex-row items-center gap-5">
+          <div class="shrink-0">
+            <svg width="120" height="120" viewBox="0 0 120 120" class="drop-shadow-sm" aria-label="Qibla compass">
+              <circle id="compass-circle" cx="60" cy="60" r="56" stroke-width="2"/>
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#d4af37" stroke-width="1" stroke-dasharray="3 4" stroke-opacity="0.45"/>
+              <text id="compass-n" x="60" y="18" text-anchor="middle" font-size="11" font-weight="700">N</text>
+              <text id="compass-e" x="105" y="64" text-anchor="middle" font-size="10" font-weight="600">E</text>
+              <text id="compass-s" x="60" y="110" text-anchor="middle" font-size="10" font-weight="600">S</text>
+              <text id="compass-w" x="15" y="64" text-anchor="middle" font-size="10" font-weight="600">W</text>
+              <g id="qibla-arrow-group">
+                <polygon points="60,18 67,56 60,50 53,56" fill="#d4af37" stroke="#0d3b2e" stroke-width="1"/>
+                <polygon points="60,96 64,62 60,66 56,62" fill="#88a398" opacity="0.5"/>
+              </g>
+              <circle cx="60" cy="60" r="4.5" fill="#0d3b2e"/>
+              <circle cx="60" cy="60" r="1.8" fill="#f5dc82"/>
+            </svg>
+          </div>
+
+          <div class="text-center sm:text-left min-w-0 flex-1">
+            <p id="qibla-title" class="text-xs font-bold uppercase tracking-wider muted-text">Направление Киблы</p>
+            <div class="flex items-baseline justify-center sm:justify-start gap-2.5 mt-1 flex-wrap">
+              <span id="qibla-angle" class="text-3xl font-extrabold tabular-nums brand-text">240°</span>
+              <span id="qibla-dir" class="text-sm font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200">ЮЗ</span>
+            </div>
+            <p id="qibla-coords" class="text-xs muted-text mt-2 tabular-nums">41.30° N, 69.24° E</p>
+            <p id="qibla-hint" class="text-xs muted-text mt-1">
+              Стрелка показывает угол на Каабу (Мекка) по часовой стрелке от севера.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- ВКЛАДКА 2: КАЛЕНДАРЬ НА МЕСЯЦ                                         -->
+    <!-- ===================================================================== -->
+    <section id="view-calendar" class="hidden">
+      <div class="surface-card rounded-2xl border shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 border-b flex items-center justify-between gap-3 flex-wrap" style="border-color: var(--border-soft);">
+          <div class="min-w-0">
+            <h2 id="cal-title" class="text-base sm:text-lg font-bold brand-text truncate">Календарь на месяц</h2>
+            <p id="cal-subtitle" class="text-xs muted-text mt-0.5 truncate"></p>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="cal-prev-btn" type="button" class="surface-subtle rounded-xl border w-9 h-9 flex items-center justify-center font-bold hover:opacity-80 transition cursor-pointer" aria-label="Previous month">
+              ‹
+            </button>
+            <span id="cal-month-label" class="text-xs sm:text-sm font-bold min-w-[120px] text-center brand-text"></span>
+            <button id="cal-next-btn" type="button" class="surface-subtle rounded-xl border w-9 h-9 flex items-center justify-center font-bold hover:opacity-80 transition cursor-pointer" aria-label="Next month">
+              ›
+            </button>
+          </div>
+        </div>
+
+        <div id="cal-message" class="hidden px-4 py-6 text-center text-sm muted-text"></div>
+
+        <div id="cal-table-wrap" class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="surface-subtle border-b" style="border-color: var(--border-soft);">
+                <th id="th-day" class="py-2.5 px-3 font-semibold muted-text whitespace-nowrap">День</th>
+                <th id="th-fajr" class="py-2.5 px-2 font-semibold muted-text whitespace-nowrap">Фаджр</th>
+                <th id="th-sunrise" class="py-2.5 px-2 font-semibold muted-text whitespace-nowrap">Восход</th>
+                <th id="th-dhuhr" class="py-2.5 px-2 font-semibold muted-text whitespace-nowrap">Зухр</th>
+                <th id="th-asr" class="py-2.5 px-2 font-semibold muted-text whitespace-nowrap">Аср</th>
+                <th id="th-maghrib" class="py-2.5 px-2 font-semibold muted-text whitespace-nowrap">Магриб</th>
+                <th id="th-isha" class="py-2.5 px-2 font-semibold muted-text whitespace-nowrap">Иша</th>
+              </tr>
+            </thead>
+            <tbody id="cal-tbody" class="tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ВКЛАДКА 3: НАСТРОЙКИ                                                  -->
+    <!-- ===================================================================== -->
+    <section id="view-settings" class="hidden space-y-4">
+      <!-- Тема оформления (Светлая / Темная) -->
+      <div class="surface-card rounded-2xl p-5 border shadow-sm">
+        <h2 id="settings-theme-title" class="text-sm font-bold brand-text mb-1">Тема оформления</h2>
+        <p id="settings-theme-desc" class="text-xs muted-text mb-3.5">
+          Переключайте светлый или темный режим, как вам удобнее.
+        </p>
+
+        <div class="inline-flex surface-subtle p-1 rounded-xl border w-full sm:w-auto" role="group" aria-label="Theme switcher">
+          <button type="button" data-theme="light" id="theme-light-btn" class="theme-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">
+            Светлая
+          </button>
+          <button type="button" data-theme="dark" id="theme-dark-btn" class="theme-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">
+            Темная
+          </button>
+        </div>
+      </div>
+
+      <!-- Параметры расчета -->
+      <div class="surface-card rounded-2xl p-5 border shadow-sm space-y-4">
+        <div>
+          <h2 id="settings-calc-title" class="text-sm font-bold brand-text mb-1">Параметры расчета</h2>
+          <p id="settings-calc-desc" class="text-xs muted-text">
+            Эти настройки применяются и к сегодняшнему расписанию, и к календарю на месяц.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="method-select" id="method-select-label" class="block text-xs font-semibold muted-text mb-1.5">
+              Метод расчета
+            </label>
+            <select id="method-select" class="themed-input w-full rounded-xl border px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-700/30"></select>
+          </div>
+
+          <div>
+            <label for="school-select" id="school-select-label" class="block text-xs font-semibold muted-text mb-1.5">
+              Мазхаб (для Асра)
+            </label>
+            <select id="school-select" class="themed-input w-full rounded-xl border px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-700/30"></select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Мягкое звуковое напоминание -->
+      <div class="surface-card rounded-2xl p-5 border shadow-sm">
+        <div class="flex items-center justify-between gap-4">
+          <div>
+            <h2 id="settings-sound-title" class="text-sm font-bold brand-text">Звуковой сигнал</h2>
+            <p id="settings-sound-desc" class="text-xs muted-text mt-0.5">
+              Короткий мягкий сигнал, когда таймер доходит до 00:00:00 (если вкладка открыта).
+            </p>
+          </div>
+
+          <button id="sound-toggle-btn" type="button" class="surface-subtle rounded-xl border px-3.5 py-2 text-xs font-semibold brand-text shrink-0 cursor-pointer transition">
+            Выкл
+          </button>
+        </div>
+
+        <button id="sound-test-btn" type="button" class="mt-3.5 rounded-xl bg-[#0d3b2e] hover:bg-[#155c47] text-white text-xs font-semibold px-4 py-2 transition cursor-pointer">
+          Проверить сигнал
+        </button>
+      </div>
+    </section>
+
+    <footer class="mt-10 pt-5 border-t text-center text-xs muted-text space-y-1.5" style="border-color: var(--border-soft);">
+      <p id="footer-text" class="font-medium">Aladhan API · 2026 Made by Alixan</p>
+      <p>
+        <span id="footer-bug-label">Сообщить об ошибке:</span>
+        <a href="https://t.me/Mamadxanvv" target="_blank" rel="noopener noreferrer" class="font-semibold brand-text underline decoration-amber-400/70 underline-offset-2 hover:opacity-80 transition">@Mamadxanvv</a>
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // ЧАСТЬ 1: ПЕРЕВОДЫ (i18n) — все надписи интерфейса на 3 языках
+    // =========================================================================
+    const TRANSLATIONS = {
+      uz: {
+        appTitle: "Namoz Vaqtlari",
+        tabToday: "Bugun",
+        tabCalendar: "Taqvim",
+        tabSettings: "Sozlamalar",
+        localTimeLabel: "Mahalliy vaqt:",
+        nextLabel: "Keyingi namoz",
+        countdownLabel: "Qolgan vaqt",
+        favoritesHeading: "Sevimli shaharlar",
+        favAdd: "Sevimlilarga",
+        favSaved: "Sevimlilarda",
+        favEmpty: "Hozircha sevimli shaharlar yoʻq. Yuqoridagi ☆ tugmasini bosing.",
+        uzSelectLabel: "Oʻzbekiston shaharlari",
+        methodSelectLabel: "Hisoblash usuli",
+        schoolSelectLabel: "Mazhab (Asr uchun)",
+        worldSearchLabel: "Yoki dunyoning istalgan shahri",
+        gpsBtnLabel: "Mening joylashuvim (GPS)",
+        gpsLoading: "GPS koordinatalari aniqlanmoqda...",
+        gpsDenied: "GPS ruxsati berilmadi yoki mavjud emas. Shaharni qoʻlda tanlang.",
+        gpsCityName: "GPS joylashuv",
+        cityPlaceholder: "Shahar (masalan, London)",
+        countryPlaceholder: "Davlat (masalan, UK)",
+        searchBtn: "Koʻrsatish",
+        scheduleHeading: "Bugungi jadval",
+        qiblaTitle: "Qibla yoʻnalishi",
+        qiblaHint: "Koʻrsatkich shimoldan soat strelkasi boʻyicha Kaʼba (Makka) tomonini koʻrsatadi.",
+        compass: ["Sh", "Shq", "J", "Gʻ"],
+        cardinals: ["Sh", "Sh-Shq", "Shq", "J-Shq", "J", "J-Gʻ", "Gʻ", "Sh-Gʻ"],
+        calTitle: "Oylik taqvim",
+        calLoading: "Oylik jadval yuklanmoqda...",
+        calError: "Taqvimni yuklab boʻlmadi. Internet ulanishini tekshiring.",
+        thDay: "Kun",
+        settingsThemeTitle: "Koʻrinish mavzusi",
+        settingsThemeDesc: "Oʻzingizga qulay boʻlgan yorugʻ yoki qorongʻi rejimni tanlang.",
+        themeLight: "Yorugʻ",
+        themeDark: "Qorongʻi",
+        settingsCalcTitle: "Hisoblash sozlamalari",
+        settingsCalcDesc: "Bu sozlamalar bugungi jadval va oylik taqvimga birdek qoʻllaniladi.",
+        settingsSoundTitle: "Ovozli eslatma",
+        settingsSoundDesc: "Taymer 00:00:00 ga yetganda qisqa mayin signal chalinadi (sahifa ochiq boʻlsa).",
+        soundOn: "Yoqilgan",
+        soundOff: "Oʻchirilgan",
+        soundTest: "Signalni sinash",
+        loading: "Yuklanmoqda...",
+        fallbackStatus: "API ga ulanib boʻlmadi. Toshkent uchun zaxira jadval koʻrsatilmoqda (26-dekabr 2026).",
+        errorCity: "Bu shahar topilmadi. Nomini ingliz tilida yozib koʻring.",
+        footerText: "Aladhan API · 2026 Made by Alixan",
+        bugLabel: "Xatolik haqida xabar berish:",
+        tomorrowSuffix: "(ertaga)",
+        prayersShort: {
+          Fajr: "Bomdod",
+          Sunrise: "Quyosh",
+          Dhuhr: "Peshin",
+          Asr: "Asr",
+          Maghrib: "Shom",
+          Isha: "Xufton"
+        },
+        prayers: {
+          Fajr: "Bomdod",
+          Sunrise: "Quyosh",
+          Dhuhr: "Peshin",
+          Asr: "Asr",
+          Maghrib: "Shom",
+          Isha: "Xufton"
+        },
+        schools: {
+          "1": "Hanafiy",
+          "0": "Shofeʼiy / boshqa"
+        },
+        countryUz: "Oʻzbekiston",
+        locale: "uz-UZ"
+      },
+      ru: {
+        appTitle: "Время Намаза",
+        tabToday: "Сегодня",
+        tabCalendar: "Календарь",
+        tabSettings: "Настройки",
+        localTimeLabel: "Местное время:",
+        nextLabel: "Следующий намаз",
+        countdownLabel: "До наступления",
+        favoritesHeading: "Избранные города",
+        favAdd: "В избранное",
+        favSaved: "В избранном",
+        favEmpty: "Пока нет избранных городов. Нажмите ☆ выше, чтобы сохранить.",
+        uzSelectLabel: "Города Узбекистана",
+        methodSelectLabel: "Метод расчета",
+        schoolSelectLabel: "Мазхаб (для Асра)",
+        worldSearchLabel: "Или любой город мира",
+        gpsBtnLabel: "Моё местоположение (GPS)",
+        gpsLoading: "Определяем ваши координаты...",
+        gpsDenied: "Доступ к GPS запрещен или недоступен. Выберите город вручную.",
+        gpsCityName: "По GPS",
+        cityPlaceholder: "Город (напр. London)",
+        countryPlaceholder: "Страна (напр. UK)",
+        searchBtn: "Показать",
+        scheduleHeading: "Расписание на сегодня",
+        qiblaTitle: "Направление Киблы",
+        qiblaHint: "Стрелка показывает угол на Каабу (Мекка) по часовой стрелке от севера.",
+        compass: ["С", "В", "Ю", "З"],
+        cardinals: ["С", "СВ", "В", "ЮВ", "Ю", "ЮЗ", "З", "СЗ"],
+        calTitle: "Календарь на месяц",
+        calLoading: "Загружаем расписание на месяц...",
+        calError: "Не удалось загрузить календарь. Проверьте подключение к интернету.",
+        thDay: "День",
+        settingsThemeTitle: "Тема оформления",
+        settingsThemeDesc: "Переключайте светлый или темный режим, как вам удобнее.",
+        themeLight: "Светлая",
+        themeDark: "Темная",
+        settingsCalcTitle: "Параметры расчета",
+        settingsCalcDesc: "Эти настройки применяются и к сегодняшнему расписанию, и к календарю на месяц.",
+        settingsSoundTitle: "Звуковой сигнал",
+        settingsSoundDesc: "Короткий мягкий сигнал, когда таймер доходит до 00:00:00 (если вкладка открыта).",
+        soundOn: "Вкл",
+        soundOff: "Выкл",
+        soundTest: "Проверить сигнал",
+        loading: "Загрузка...",
+        fallbackStatus: "Не удалось подключиться к API. Показан справочный график для Ташкента (26 декабря 2026).",
+        errorCity: "Город не найден. Попробуйте ввести название на английском.",
+        footerText: "Aladhan API · 2026 Made by Alixan",
+        bugLabel: "Сообщить об ошибке:",
+        tomorrowSuffix: "(завтра)",
+        prayersShort: {
+          Fajr: "Фаджр",
+          Sunrise: "Восход",
+          Dhuhr: "Зухр",
+          Asr: "Аср",
+          Maghrib: "Магриб",
+          Isha: "Иша"
+        },
+        prayers: {
+          Fajr: "Фаджр (Бомдод)",
+          Sunrise: "Восход",
+          Dhuhr: "Зухр (Пешин)",
+          Asr: "Аср",
+          Maghrib: "Магриб (Шом)",
+          Isha: "Иша (Хуфтон)"
+        },
+        schools: {
+          "1": "Ханафитский",
+          "0": "Шафиитский / др."
+        },
+        countryUz: "Узбекистан",
+        locale: "ru-RU"
+      },
+      en: {
+        appTitle: "Prayer Times",
+        tabToday: "Today",
+        tabCalendar: "Calendar",
+        tabSettings: "Settings",
+        localTimeLabel: "Local time:",
+        nextLabel: "Next prayer",
+        countdownLabel: "Time remaining",
+        favoritesHeading: "Favorite cities",
+        favAdd: "Save",
+        favSaved: "Saved",
+        favEmpty: "No favorite cities yet. Tap ☆ above to save the current city.",
+        uzSelectLabel: "Cities in Uzbekistan",
+        methodSelectLabel: "Calculation method",
+        schoolSelectLabel: "Madhhab (for Asr)",
+        worldSearchLabel: "Or any city worldwide",
+        gpsBtnLabel: "Use my location (GPS)",
+        gpsLoading: "Detecting your GPS location...",
+        gpsDenied: "GPS permission was denied or unavailable. Please pick a city manually.",
+        gpsCityName: "GPS location",
+        cityPlaceholder: "City (e.g. London)",
+        countryPlaceholder: "Country (e.g. UK)",
+        searchBtn: "Show",
+        scheduleHeading: "Today's schedule",
+        qiblaTitle: "Qibla direction",
+        qiblaHint: "The arrow shows the clockwise bearing toward the Kaaba (Makkah) from True North.",
+        compass: ["N", "E", "S", "W"],
+        cardinals: ["N", "NE", "E", "SE", "S", "SW", "W", "NW"],
+        calTitle: "Monthly calendar",
+        calLoading: "Loading monthly schedule...",
+        calError: "Could not load the calendar. Please check your internet connection.",
+        thDay: "Day",
+        settingsThemeTitle: "Appearance theme",
+        settingsThemeDesc: "Switch between light and dark mode whenever you like.",
+        themeLight: "Light",
+        themeDark: "Dark",
+        settingsCalcTitle: "Calculation settings",
+        settingsCalcDesc: "Applied to both today's schedule and the monthly calendar.",
+        settingsSoundTitle: "Sound alert",
+        settingsSoundDesc: "Plays a soft chime when the countdown hits 00:00:00 while this tab is open.",
+        soundOn: "On",
+        soundOff: "Off",
+        soundTest: "Test chime",
+        loading: "Loading...",
+        fallbackStatus: "Could not reach the API. Showing verified Tashkent reference times (26 Dec 2026).",
+        errorCity: "City not found. Try entering the city and country in English.",
+        footerText: "Aladhan API · 2026 Made by Alixan",
+        bugLabel: "Report an issue:",
+        tomorrowSuffix: "(tomorrow)",
+        prayersShort: {
+          Fajr: "Fajr",
+          Sunrise: "Sunrise",
+          Dhuhr: "Dhuhr",
+          Asr: "Asr",
+          Maghrib: "Maghrib",
+          Isha: "Isha"
+        },
+        prayers: {
+          Fajr: "Fajr",
+          Sunrise: "Sunrise",
+          Dhuhr: "Dhuhr",
+          Asr: "Asr",
+          Maghrib: "Maghrib",
+          Isha: "Isha"
+        },
+        schools: {
+          "1": "Hanafi",
+          "0": "Shafi'i / Standard"
+        },
+        countryUz: "Uzbekistan",
+        locale: "en-GB"
+      }
+    };
+
+    const CALC_METHODS = [
+      { id: "3", uz: "MWL (Jahon Islom Ligasi)", ru: "MWL (Всемирная исламская лига)", en: "Muslim World League (MWL)" },
+      { id: "13", uz: "Diyanet (Turkiya)", ru: "Diyanet (Турция)", en: "Diyanet (Turkey)" },
+      { id: "14", uz: "Rossiya DUM", ru: "ДУМ России", en: "Russia (SAM)" },
+      { id: "4", uz: "Umm al-Qura (Makka)", ru: "Умм аль-Кура (Мекка)", en: "Umm Al-Qura (Makkah)" },
+      { id: "2", uz: "ISNA (Shimoliy Amerika)", ru: "ISNA (Сев. Америка)", en: "ISNA (North America)" },
+      { id: "5", uz: "Misr (Egyptian)", ru: "Египетское управление", en: "Egyptian Authority" },
+      { id: "1", uz: "Karachi (Pokiston)", ru: "Карачи (Пакистан)", en: "Karachi (Pakistan)" }
+    ];
+
+    const UZ_CITIES = [
+      { id: "Tashkent", country: "Uzbekistan", uz: "Toshkent", ru: "Ташкент", en: "Tashkent" },
+      { id: "Samarkand", country: "Uzbekistan", uz: "Samarqand", ru: "Самарканд", en: "Samarkand" },
+      { id: "Bukhara", country: "Uzbekistan", uz: "Buxoro", ru: "Бухара", en: "Bukhara" },
+      { id: "Andijan", country: "Uzbekistan", uz: "Andijon", ru: "Андижан", en: "Andijan" },
+      { id: "Namangan", country: "Uzbekistan", uz: "Namangan", ru: "Наманган", en: "Namangan" },
+      { id: "Fergana", country: "Uzbekistan", uz: "Fargʻona", ru: "Фергана", en: "Fergana" },
+      { id: "Nukus", country: "Uzbekistan", uz: "Nukus", ru: "Нукус", en: "Nukus" },
+      { id: "Khiva", country: "Uzbekistan", uz: "Xiva", ru: "Хива", en: "Khiva" },
+      { id: "Karshi", country: "Uzbekistan", uz: "Qarshi", ru: "Карши", en: "Karshi" },
+      { id: "Termez", country: "Uzbekistan", uz: "Termiz", ru: "Термез", en: "Termez" }
+    ];
+
+    const PRAYER_KEYS = ["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"];
+
+    // Проверенные данные Aladhan для Ташкента (26 декабря 2026) как резервный вариант
+    const TASHKENT_FALLBACK = {
+      timings: {
+        Fajr: "06:09",
+        Sunrise: "07:47",
+        Dhuhr: "12:23",
+        Asr: "14:42",
+        Maghrib: "17:22",
+        Isha: "18:17"
+      },
+      hijri: "17 Rajab 1448 AH",
+      gregorian: "26 Dec 2026",
+      timezone: "Asia/Tashkent",
+      lat: 41.2995,
+      lng: 69.2401
+    };
+
+    const KAABA_LAT = 21.4225;
+    const KAABA_LNG = 39.8262;
+
+    // =========================================================================
+    // ЧАСТЬ 2: СОСТОЯНИЕ И ХРАНИЛИЩЕ
+    // =========================================================================
+    function loadSaved(key, fallback) {
+      try {
+        return localStorage.getItem(key) || fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function saveValue(key, value) {
+      try {
+        localStorage.setItem(key, value);
+      } catch (e) {
+        // Игнорируем ограничения localStorage
+      }
+    }
+
+    function loadFavorites() {
+      try {
+        const raw = localStorage.getItem("namaz_favorites");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {
+        // Игнорируем ошибку парсинга
+      }
+      return [{ city: "Tashkent", country: "Uzbekistan" }];
+    }
+
+    function saveFavorites() {
+      saveValue("namaz_favorites", JSON.stringify(state.favorites));
+    }
+
+    const initialNow = new Date();
+    const state = {
+      activeTab: "today",
+      theme: loadSaved("namaz_theme", "light"),
+      soundEnabled: loadSaved("namaz_sound", "0") === "1",
+      lastAlertKey: "",
+      lang: loadSaved("namaz_lang", "ru"),
+      city: loadSaved("namaz_city", "Tashkent"),
+      country: loadSaved("namaz_country", "Uzbekistan"),
+      method: loadSaved("namaz_method", "3"),
+      school: loadSaved("namaz_school", "1"),
+      timezone: loadSaved("namaz_timezone", "Asia/Tashkent"),
+      lat: Number(loadSaved("namaz_lat", "41.2995")) || 41.2995,
+      lng: Number(loadSaved("namaz_lng", "69.2401")) || 69.2401,
+      isGpsMode: false,
+      favorites: loadFavorites(),
+      timings: null,
+      hijri: "",
+      gregorian: "",
+      isFallback: false,
+      calYear: initialNow.getFullYear(),
+      calMonth: initialNow.getMonth() + 1,
+      calDays: [],
+      calLoadedKey: "",
+      countdownTimer: null
+    };
+
+    function applyTheme() {
+      const isDark = state.theme === "dark";
+      document.documentElement.classList.toggle("dark", isDark);
+      document.querySelectorAll(".theme-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.theme === state.theme);
+      });
+    }
+
+    function playSoftChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const notes = [523.25, 659.25, 783.99];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = freq;
+          const start = ctx.currentTime + i * 0.22;
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.exponentialRampToValueAtTime(0.12, start + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.55);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.6);
+        });
+      } catch (e) {
+        // Если аудио заблокировано браузером, тихо пропускаем
+      }
+    }
+
+    function favKey(city, country) {
+      return `${String(city).trim().toLowerCase()}|${String(country).trim().toLowerCase()}`;
+    }
+
+    function isCurrentFavorite() {
+      if (state.isGpsMode) return false;
+      const target = favKey(state.city, state.country);
+      return state.favorites.some((f) => favKey(f.city, f.country) === target);
+    }
+
+    // =========================================================================
+    // ЧАСТЬ 3: ЗАГРУЗКА ДАННЫХ НА СЕГОДНЯ И НА МЕСЯЦ (Aladhan API)
+    // =========================================================================
+    function cleanTime(raw) {
+      return String(raw || "").split(" ")[0].slice(0, 5);
+    }
+
+    function applyApiData(json, labelCity, labelCountry, isGps) {
+      const rawTimings = json.data.timings;
+      state.timings = {
+        Fajr: cleanTime(rawTimings.Fajr),
+        Sunrise: cleanTime(rawTimings.Sunrise),
+        Dhuhr: cleanTime(rawTimings.Dhuhr),
+        Asr: cleanTime(rawTimings.Asr),
+        Maghrib: cleanTime(rawTimings.Maghrib),
+        Isha: cleanTime(rawTimings.Isha)
+      };
+      const h = json.data.date && json.data.date.hijri;
+      state.hijri = h ? `${h.day} ${h.month.en} ${h.year} AH` : "";
+      state.gregorian = (json.data.date && json.data.date.readable) || "";
+      const meta = json.data.meta || {};
+      state.timezone = meta.timezone || "UTC";
+      if (typeof meta.latitude === "number" && typeof meta.longitude === "number") {
+        state.lat = meta.latitude;
+        state.lng = meta.longitude;
+        saveValue("namaz_lat", String(state.lat));
+        saveValue("namaz_lng", String(state.lng));
+      }
+      state.city = labelCity;
+      state.country = labelCountry;
+      state.isGpsMode = Boolean(isGps);
+      state.isFallback = false;
+
+      if (!isGps) {
+        saveValue("namaz_city", labelCity);
+        saveValue("namaz_country", labelCountry);
+      }
+      saveValue("namaz_timezone", state.timezone);
+
+      // Сбрасываем кэш календаря при смене города/метода/мазхаба
+      state.calLoadedKey = "";
+
+      hideStatus();
+      renderAll();
+      if (state.activeTab === "calendar") {
+        fetchMonthlyCalendar();
+      }
+    }
+
+    async function fetchPrayerTimes(city, country) {
+      const t = TRANSLATIONS[state.lang];
+      showStatus(t.loading, "info");
+
+      const url = `https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city)}&country=${encodeURIComponent(country)}&method=${encodeURIComponent(state.method)}&school=${encodeURIComponent(state.school)}`;
+
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const json = await res.json();
+        if (json.code !== 200 || !json.data || !json.data.timings) {
+          throw new Error("Invalid API response");
+        }
+        applyApiData(json, city, country, false);
+      } catch (err) {
+        if (city === "Tashkent" || !state.timings) {
+          state.timings = { ...TASHKENT_FALLBACK.timings };
+          state.hijri = TASHKENT_FALLBACK.hijri;
+          state.gregorian = TASHKENT_FALLBACK.gregorian;
+          state.timezone = TASHKENT_FALLBACK.timezone;
+          state.lat = TASHKENT_FALLBACK.lat;
+          state.lng = TASHKENT_FALLBACK.lng;
+          state.city = "Tashkent";
+          state.country = "Uzbekistan";
+          state.isGpsMode = false;
+          state.isFallback = true;
+          showStatus(t.fallbackStatus, "warn");
+          renderAll();
+        } else {
+          showStatus(t.errorCity, "error");
+        }
+      }
+    }
+
+    async function fetchByCoords(lat, lng) {
+      const t = TRANSLATIONS[state.lang];
+      showStatus(t.loading, "info");
+
+      const url = `https://api.aladhan.com/v1/timings?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lng)}&method=${encodeURIComponent(state.method)}&school=${encodeURIComponent(state.school)}`;
+
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const json = await res.json();
+        if (json.code !== 200 || !json.data || !json.data.timings) {
+          throw new Error("Invalid API response");
+        }
+        state.lat = lat;
+        state.lng = lng;
+        applyApiData(json, t.gpsCityName, `${lat.toFixed(2)}, ${lng.toFixed(2)}`, true);
+      } catch (err) {
+        showStatus(t.gpsDenied, "error");
+      }
+    }
+
+    async function fetchMonthlyCalendar() {
+      const t = TRANSLATIONS[state.lang];
+      const reqKey = state.isGpsMode
+        ? `gps:${state.lat.toFixed(3)}:${state.lng.toFixed(3)}:${state.calYear}-${state.calMonth}:${state.method}:${state.school}`
+        : `city:${state.city}:${state.country}:${state.calYear}-${state.calMonth}:${state.method}:${state.school}`;
+
+      if (state.calLoadedKey === reqKey && state.calDays.length > 0) {
+        renderCalendar();
+        return;
+      }
+
+      const msgEl = document.getElementById("cal-message");
+      const wrapEl = document.getElementById("cal-table-wrap");
+      msgEl.textContent = t.calLoading;
+      msgEl.classList.remove("hidden");
+      wrapEl.classList.add("hidden");
+
+      const url = state.isGpsMode
+        ? `https://api.aladhan.com/v1/calendar/${state.calYear}/${state.calMonth}?latitude=${encodeURIComponent(state.lat)}&longitude=${encodeURIComponent(state.lng)}&method=${encodeURIComponent(state.method)}&school=${encodeURIComponent(state.school)}`
+        : `https://api.aladhan.com/v1/calendarByCity/${state.calYear}/${state.calMonth}?city=${encodeURIComponent(state.city)}&country=${encodeURIComponent(state.country)}&method=${encodeURIComponent(state.method)}&school=${encodeURIComponent(state.school)}`;
+
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const json = await res.json();
+        if (json.code !== 200 || !Array.isArray(json.data)) {
+          throw new Error("Invalid calendar response");
+        }
+        state.calDays = json.data;
+        state.calLoadedKey = reqKey;
+        renderCalendar();
+      } catch (err) {
+        msgEl.textContent = t.calError;
+        msgEl.classList.remove("hidden");
+        wrapEl.classList.add("hidden");
+      }
+    }
+
+    function requestGpsLocation() {
+      const t = TRANSLATIONS[state.lang];
+      if (!navigator.geolocation) {
+        showStatus(t.gpsDenied, "error");
+        return;
+      }
+      showStatus(t.gpsLoading, "info");
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          fetchByCoords(pos.coords.latitude, pos.coords.longitude);
+        },
+        () => {
+          showStatus(t.gpsDenied, "error");
+        },
+        { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
+      );
+    }
+
+    // =========================================================================
+    // ЧАСТЬ 4: КИБЛА, ЧАСОВОЙ ПОЯС И ТАЙМЕР
+    // =========================================================================
+    function calculateQiblaBearing(lat, lng) {
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const toDeg = (rad) => (rad * 180) / Math.PI;
+      const phi1 = toRad(lat);
+      const phi2 = toRad(KAABA_LAT);
+      const deltaLambda = toRad(KAABA_LNG - lng);
+
+      const y = Math.sin(deltaLambda);
+      const x = Math.cos(phi1) * Math.tan(phi2) - Math.sin(phi1) * Math.cos(deltaLambda);
+      return (toDeg(Math.atan2(y, x)) + 360) % 360;
+    }
+
+    function renderQibla() {
+      const t = TRANSLATIONS[state.lang];
+      const bearing = calculateQiblaBearing(state.lat, state.lng);
+      const idx = Math.round(bearing / 45) % 8;
+
+      document.getElementById("qibla-title").textContent = t.qiblaTitle;
+      document.getElementById("qibla-hint").textContent = t.qiblaHint;
+      document.getElementById("qibla-angle").textContent = `${bearing.toFixed(1)}°`;
+      document.getElementById("qibla-dir").textContent = t.cardinals[idx];
+
+      const latStr = `${Math.abs(state.lat).toFixed(2)}° ${state.lat >= 0 ? "N" : "S"}`;
+      const lngStr = `${Math.abs(state.lng).toFixed(2)}° ${state.lng >= 0 ? "E" : "W"}`;
+      document.getElementById("qibla-coords").textContent = `${latStr}, ${lngStr}`;
+
+      document.getElementById("compass-n").textContent = t.compass[0];
+      document.getElementById("compass-e").textContent = t.compass[1];
+      document.getElementById("compass-s").textContent = t.compass[2];
+      document.getElementById("compass-w").textContent = t.compass[3];
+      document.getElementById("qibla-arrow-group").style.transform = `rotate(${bearing}deg)`;
+    }
+
+    function getDatePartsInTimezone(tz) {
+      const now = new Date();
+      try {
+        const parts = new Intl.DateTimeFormat("en-GB", {
+          timeZone: tz,
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false
+        }).formatToParts(now);
+
+        const getPart = (type) => {
+          const found = parts.find((p) => p.type === type);
+          return found ? Number(found.value) : 0;
+        };
+        const h = getPart("hour") % 24;
+        const m = getPart("minute");
+        const s = getPart("second");
+        return {
+          year: getPart("year"),
+          month: getPart("month"),
+          day: getPart("day"),
+          h,
+          m,
+          s,
+          totalSecs: h * 3600 + m * 60 + s
+        };
+      } catch (e) {
+        const h = now.getHours();
+        const m = now.getMinutes();
+        const s = now.getSeconds();
+        return {
+          year: now.getFullYear(),
+          month: now.getMonth() + 1,
+          day: now.getDate(),
+          h,
+          m,
+          s,
+          totalSecs: h * 3600 + m * 60 + s
+        };
+      }
+    }
+
+    function formatDateInTimezone(locale, tz) {
+      try {
+        return new Intl.DateTimeFormat(locale, {
+          timeZone: tz,
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          year: "numeric"
+        }).format(new Date());
+      } catch (e) {
+        return new Intl.DateTimeFormat(locale, {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          year: "numeric"
+        }).format(new Date());
+      }
+    }
+
+    function getNextPrayer(timings, tz) {
+      const { totalSecs: nowSecs } = getDatePartsInTimezone(tz);
+      const fardKeys = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
+
+      for (const key of fardKeys) {
+        const [hh, mm] = timings[key].split(":").map(Number);
+        const targetSecs = hh * 3600 + mm * 60;
+        if (targetSecs > nowSecs) {
+          return { key, time: timings[key], diffSecs: targetSecs - nowSecs, isTomorrow: false };
+        }
+      }
+      const [hh, mm] = timings.Fajr.split(":").map(Number);
+      const targetSecs = hh * 3600 + mm * 60 + 24 * 3600;
+      return { key: "Fajr", time: timings.Fajr, diffSecs: targetSecs - nowSecs, isTomorrow: true };
+    }
+
+    function formatCountdown(totalSecs) {
+      const safe = Math.max(0, totalSecs);
+      const h = String(Math.floor(safe / 3600)).padStart(2, "0");
+      const m = String(Math.floor((safe % 3600) / 60)).padStart(2, "0");
+      const s = String(safe % 60).padStart(2, "0");
+      return `${h}:${m}:${s}`;
+    }
+
+    function startCountdownLoop() {
+      if (state.countdownTimer) clearInterval(state.countdownTimer);
+      updateNextPrayerUI();
+      state.countdownTimer = setInterval(updateNextPrayerUI, 1000);
+    }
+
+    function updateNextPrayerUI() {
+      const localNow = getDatePartsInTimezone(state.timezone);
+      const hhStr = String(localNow.h).padStart(2, "0");
+      const mmStr = String(localNow.m).padStart(2, "0");
+      document.getElementById("local-time-value").textContent = `${hhStr}:${mmStr}`;
+      document.getElementById("tz-badge").textContent = state.timezone;
+
+      if (!state.timings) return;
+      const t = TRANSLATIONS[state.lang];
+      const next = getNextPrayer(state.timings, state.timezone);
+
+      document.getElementById("next-prayer-name").textContent = t.prayers[next.key];
+      document.getElementById("next-prayer-time").textContent = next.isTomorrow ? `${next.time} ${t.tomorrowSuffix}` : next.time;
+      document.getElementById("countdown-value").textContent = formatCountdown(next.diffSecs);
+
+      // Если включен сигнал и наступило ровно время намаза
+      if (state.soundEnabled && next.diffSecs <= 1 && !next.isTomorrow) {
+        const alertId = `${localNow.year}-${localNow.month}-${localNow.day}-${next.key}`;
+        if (state.lastAlertKey !== alertId) {
+          state.lastAlertKey = alertId;
+          playSoftChime();
+        }
+      }
+
+      document.querySelectorAll(".prayer-row").forEach((el) => {
+        el.classList.toggle("is-next", el.dataset.prayer === next.key);
+      });
+    }
+
+    // =========================================================================
+    // ЧАСТЬ 5: ОТРИСОВКА ВКЛАДОК И ИНТЕРФЕЙСА
+    // =========================================================================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.getElementById("view-today").classList.toggle("hidden", tabName !== "today");
+      document.getElementById("view-calendar").classList.toggle("hidden", tabName !== "calendar");
+      document.getElementById("view-settings").classList.toggle("hidden", tabName !== "settings");
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+
+      if (tabName === "calendar") {
+        fetchMonthlyCalendar();
+      }
+    }
+
+    function formatCityName(city, country) {
+      const t = TRANSLATIONS[state.lang];
+      const found = UZ_CITIES.find(
+        (c) => c.id.toLowerCase() === city.toLowerCase() && country.toLowerCase() === "uzbekistan"
+      );
+      if (found) return `${found[state.lang]}, ${t.countryUz}`;
+      return `${city}, ${country}`;
+    }
+
+    function renderCalendar() {
+      const t = TRANSLATIONS[state.lang];
+      document.getElementById("cal-title").textContent = t.calTitle;
+      document.getElementById("cal-subtitle").textContent = state.isGpsMode
+        ? `${t.gpsCityName} (${state.lat.toFixed(2)}, ${state.lng.toFixed(2)})`
+        : formatCityName(state.city, state.country);
+
+      const monthDate = new Date(state.calYear, state.calMonth - 1, 1);
+      const monthName = new Intl.DateTimeFormat(t.locale, { month: "long", year: "numeric" }).format(monthDate);
+      document.getElementById("cal-month-label").textContent = monthName.charAt(0).toUpperCase() + monthName.slice(1);
+
+      document.getElementById("th-day").textContent = t.thDay;
+      document.getElementById("th-fajr").textContent = t.prayersShort.Fajr;
+      document.getElementById("th-sunrise").textContent = t.prayersShort.Sunrise;
+      document.getElementById("th-dhuhr").textContent = t.prayersShort.Dhuhr;
+      document.getElementById("th-asr").textContent = t.prayersShort.Asr;
+      document.getElementById("th-maghrib").textContent = t.prayersShort.Maghrib;
+      document.getElementById("th-isha").textContent = t.prayersShort.Isha;
+
+      const tbody = document.getElementById("cal-tbody");
+      tbody.innerHTML = "";
+      const todayParts = getDatePartsInTimezone(state.timezone);
+
+      state.calDays.forEach((item) => {
+        const g = item.date && item.date.gregorian;
+        const h = item.date && item.date.hijri;
+        const dayNum = g ? Number(g.day) : 0;
+        const monthNum = g && g.month ? Number(g.month.number) : 0;
+        const yearNum = g ? Number(g.year) : 0;
+        const isToday = dayNum === todayParts.day && monthNum === todayParts.month && yearNum === todayParts.year;
+
+        const tr = document.createElement("tr");
+        tr.className = "border-b last:border-b-0 " + (isToday ? "today-row" : "");
+        tr.style.borderColor = "var(--border-soft)";
+
+        const dayTd = document.createElement("td");
+        dayTd.className = "py-2.5 px-3 whitespace-nowrap";
+        dayTd.innerHTML = "";
+        const dayStrong = document.createElement("span");
+        dayStrong.textContent = String(dayNum);
+        dayTd.appendChild(dayStrong);
+        if (h && h.day) {
+          const hijriSub = document.createElement("span");
+          hijriSub.className = "ml-1.5 text-[10px] muted-text font-normal";
+          hijriSub.textContent = `${h.day}/${h.month ? h.month.number : ""}`;
+          dayTd.appendChild(hijriSub);
+        }
+        tr.appendChild(dayTd);
+
+        PRAYER_KEYS.forEach((key) => {
+          const td = document.createElement("td");
+          td.className = "py-2.5 px-2 whitespace-nowrap";
+          td.textContent = cleanTime(item.timings && item.timings[key]);
+          tr.appendChild(td);
+        });
+
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("cal-message").classList.add("hidden");
+      document.getElementById("cal-table-wrap").classList.remove("hidden");
+    }
+
+    function renderFavorites() {
+      const t = TRANSLATIONS[state.lang];
+      const container = document.getElementById("favorites-list");
+      const countEl = document.getElementById("favorites-count");
+      document.getElementById("favorites-heading").textContent = t.favoritesHeading;
+      countEl.textContent = state.favorites.length > 0 ? String(state.favorites.length) : "";
+
+      const favBtn = document.getElementById("fav-toggle-btn");
+      if (state.isGpsMode) {
+        favBtn.classList.add("hidden");
+      } else {
+        favBtn.classList.remove("hidden");
+        const saved = isCurrentFavorite();
+        document.getElementById("fav-toggle-icon").textContent = saved ? "★" : "☆";
+        document.getElementById("fav-toggle-label").textContent = saved ? t.favSaved : t.favAdd;
+      }
+
+      container.innerHTML = "";
+      if (state.favorites.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "text-xs muted-text px-1";
+        empty.textContent = t.favEmpty;
+        container.appendChild(empty);
+        return;
+      }
+
+      const activeKey = state.isGpsMode ? "" : favKey(state.city, state.country);
+      state.favorites.forEach((fav, idx) => {
+        const isActive = favKey(fav.city, fav.country) === activeKey;
+        const chip = document.createElement("div");
+        chip.className = "inline-flex items-center rounded-full border text-xs font-semibold transition " +
+          (isActive
+            ? "bg-[#0d3b2e] text-white border-[#0d3b2e] shadow-sm"
+            : "surface-card hover:opacity-90");
+
+        const openBtn = document.createElement("button");
+        openBtn.type = "button";
+        openBtn.className = "pl-3 pr-1.5 py-1.5 cursor-pointer";
+        const found = UZ_CITIES.find(
+          (c) => c.id.toLowerCase() === fav.city.toLowerCase() && fav.country.toLowerCase() === "uzbekistan"
+        );
+        openBtn.textContent = found ? found[state.lang] : fav.city;
+        openBtn.addEventListener("click", () => {
+          fetchPrayerTimes(fav.city, fav.country);
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "pr-2.5 pl-1 py-1.5 opacity-60 hover:opacity-100 cursor-pointer";
+        delBtn.setAttribute("aria-label", `Remove ${fav.city}`);
+        delBtn.textContent = "×";
+        delBtn.addEventListener("click", () => {
+          state.favorites.splice(idx, 1);
+          saveFavorites();
+          renderFavorites();
+        });
+
+        chip.appendChild(openBtn);
+        chip.appendChild(delBtn);
+        container.appendChild(chip);
+      });
+    }
+
+    function populateCitySelect() {
+      const select = document.getElementById("uz-city-select");
+      select.innerHTML = "";
+      UZ_CITIES.forEach((city) => {
+        const opt = document.createElement("option");
+        opt.value = city.id;
+        opt.textContent = city[state.lang];
+        if (!state.isGpsMode && city.id.toLowerCase() === state.city.toLowerCase() && state.country.toLowerCase() === "uzbekistan") {
+          opt.selected = true;
+        }
+        select.appendChild(opt);
+      });
+    }
+
+    function populateMethodSelect() {
+      const select = document.getElementById("method-select");
+      select.innerHTML = "";
+      CALC_METHODS.forEach((m) => {
+        const opt = document.createElement("option");
+        opt.value = m.id;
+        opt.textContent = m[state.lang];
+        if (m.id === state.method) opt.selected = true;
+        select.appendChild(opt);
+      });
+    }
+
+    function populateSchoolSelect() {
+      const t = TRANSLATIONS[state.lang];
+      const select = document.getElementById("school-select");
+      select.innerHTML = "";
+      ["1", "0"].forEach((id) => {
+        const opt = document.createElement("option");
+        opt.value = id;
+        opt.textContent = t.schools[id];
+        if (id === state.school) opt.selected = true;
+        select.appendChild(opt);
+      });
+    }
+
+    function showStatus(message, type) {
+      const el = document.getElementById("status-banner");
+      el.textContent = message;
+      el.classList.remove("hidden", "bg-amber-50", "text-amber-900", "border-amber-200", "bg-red-50", "text-red-900", "border-red-200", "bg-emerald-50", "text-emerald-900", "border-emerald-200");
+      if (type === "warn") {
+        el.classList.add("bg-amber-50", "text-amber-900", "border-amber-200");
+      } else if (type === "error") {
+        el.classList.add("bg-red-50", "text-red-900", "border-red-200");
+      } else {
+        el.classList.add("bg-emerald-50", "text-emerald-900", "border-emerald-200");
+      }
+    }
+
+    function hideStatus() {
+      document.getElementById("status-banner").classList.add("hidden");
+    }
+
+    function renderAll() {
+      const t = TRANSLATIONS[state.lang];
+      document.documentElement.lang = state.lang;
+      applyTheme();
+
+      document.getElementById("app-title").textContent = t.appTitle;
+      document.getElementById("tab-today-btn").textContent = t.tabToday;
+      document.getElementById("tab-calendar-btn").textContent = t.tabCalendar;
+      document.getElementById("tab-settings-btn").textContent = t.tabSettings;
+
+      document.getElementById("local-time-label").textContent = t.localTimeLabel;
+      document.getElementById("next-label").textContent = t.nextLabel;
+      document.getElementById("countdown-label").textContent = t.countdownLabel;
+      document.getElementById("uz-select-label").textContent = t.uzSelectLabel;
+      document.getElementById("method-select-label").textContent = t.methodSelectLabel;
+      document.getElementById("school-select-label").textContent = t.schoolSelectLabel;
+      document.getElementById("world-search-label").textContent = t.worldSearchLabel;
+      document.getElementById("gps-btn-label").textContent = t.gpsBtnLabel;
+      document.getElementById("custom-city").placeholder = t.cityPlaceholder;
+      document.getElementById("custom-country").placeholder = t.countryPlaceholder;
+      document.getElementById("search-btn").textContent = t.searchBtn;
+      document.getElementById("schedule-heading").textContent = t.scheduleHeading;
+      document.getElementById("footer-text").textContent = t.footerText;
+      document.getElementById("footer-bug-label").textContent = t.bugLabel;
+
+      document.getElementById("settings-theme-title").textContent = t.settingsThemeTitle;
+      document.getElementById("settings-theme-desc").textContent = t.settingsThemeDesc;
+      document.getElementById("theme-light-btn").textContent = t.themeLight;
+      document.getElementById("theme-dark-btn").textContent = t.themeDark;
+      document.getElementById("settings-calc-title").textContent = t.settingsCalcTitle;
+      document.getElementById("settings-calc-desc").textContent = t.settingsCalcDesc;
+      document.getElementById("settings-sound-title").textContent = t.settingsSoundTitle;
+      document.getElementById("settings-sound-desc").textContent = t.settingsSoundDesc;
+      document.getElementById("sound-toggle-btn").textContent = state.soundEnabled ? t.soundOn : t.soundOff;
+      document.getElementById("sound-test-btn").textContent = t.soundTest;
+
+      document.getElementById("city-name-text").textContent = state.isGpsMode
+        ? `${t.gpsCityName} (${state.lat.toFixed(2)}, ${state.lng.toFixed(2)})`
+        : formatCityName(state.city, state.country);
+
+      document.getElementById("date-display").textContent = state.isFallback && state.gregorian
+        ? state.gregorian
+        : formatDateInTimezone(t.locale, state.timezone);
+      document.getElementById("hijri-display").textContent = state.hijri;
+
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.lang === state.lang);
+      });
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === state.activeTab);
+      });
+
+      populateCitySelect();
+      populateMethodSelect();
+      populateSchoolSelect();
+      renderFavorites();
+      renderQibla();
+
+      if (state.calDays.length > 0) {
+        renderCalendar();
+      } else {
+        document.getElementById("cal-title").textContent = t.calTitle;
+      }
+
+      const list = document.getElementById("prayer-list");
+      list.innerHTML = "";
+      if (state.timings) {
+        const next = getNextPrayer(state.timings, state.timezone);
+        PRAYER_KEYS.forEach((key) => {
+          const card = document.createElement("div");
+          card.dataset.prayer = key;
+          card.className = "prayer-row flex items-center justify-between rounded-2xl px-4 py-3.5 border" + (key === next.key ? " is-next" : "");
+
+          const left = document.createElement("div");
+          left.className = "flex items-center gap-3 min-w-0";
+
+          const dot = document.createElement("span");
+          dot.className = "w-2.5 h-2.5 rounded-full shrink-0";
+          dot.style.background = key === "Sunrise"
+            ? "#f59e0b"
+            : key === next.key
+              ? "#d4af37"
+              : "var(--accent-dot)";
+
+          const label = document.createElement("span");
+          label.className = "text-sm sm:text-base font-semibold truncate";
+          label.textContent = t.prayers[key];
+
+          left.appendChild(dot);
+          left.appendChild(label);
+
+          const time = document.createElement("span");
+          time.className = "text-base sm:text-lg font-bold tabular-nums brand-text shrink-0";
+          time.textContent = state.timings[key];
+
+          card.appendChild(left);
+          card.appendChild(time);
+          list.appendChild(card);
+        });
+      }
+
+      if (state.isFallback) {
+        showStatus(t.fallbackStatus, "warn");
+      }
+
+      startCountdownLoop();
+    }
+
+    // =========================================================================
+    // ЧАСТЬ 6: ОБРАБОТЧИКИ СОБЫТИЙ
+    // =========================================================================
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.lang = btn.dataset.lang;
+        saveValue("namaz_lang", state.lang);
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        switchTab(btn.dataset.tab);
+      });
+    });
+
+    document.querySelectorAll(".theme-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.theme = btn.dataset.theme;
+        saveValue("namaz_theme", state.theme);
+        applyTheme();
+      });
+    });
+
+    document.getElementById("sound-toggle-btn").addEventListener("click", () => {
+      state.soundEnabled = !state.soundEnabled;
+      saveValue("namaz_sound", state.soundEnabled ? "1" : "0");
+      renderAll();
+    });
+
+    document.getElementById("sound-test-btn").addEventListener("click", () => {
+      playSoftChime();
+    });
+
+    document.getElementById("cal-prev-btn").addEventListener("click", () => {
+      state.calMonth -= 1;
+      if (state.calMonth < 1) {
+        state.calMonth = 12;
+        state.calYear -= 1;
+      }
+      fetchMonthlyCalendar();
+    });
+
+    document.getElementById("cal-next-btn").addEventListener("click", () => {
+      state.calMonth += 1;
+      if (state.calMonth > 12) {
+        state.calMonth = 1;
+        state.calYear += 1;
+      }
+      fetchMonthlyCalendar();
+    });
+
+    document.getElementById("fav-toggle-btn").addEventListener("click", () => {
+      if (state.isGpsMode) return;
+      const target = favKey(state.city, state.country);
+      const existingIdx = state.favorites.findIndex((f) => favKey(f.city, f.country) === target);
+      if (existingIdx >= 0) {
+        state.favorites.splice(existingIdx, 1);
+      } else {
+        state.favorites.push({ city: state.city, country: state.country });
+      }
+      saveFavorites();
+      renderFavorites();
+    });
+
+    document.getElementById("uz-city-select").addEventListener("change", (e) => {
+      fetchPrayerTimes(e.target.value, "Uzbekistan");
+    });
+
+    document.getElementById("method-select").addEventListener("change", (e) => {
+      state.method = e.target.value;
+      saveValue("namaz_method", state.method);
+      if (state.isGpsMode) {
+        fetchByCoords(state.lat, state.lng);
+      } else {
+        fetchPrayerTimes(state.city, state.country);
+      }
+    });
+
+    document.getElementById("school-select").addEventListener("change", (e) => {
+      state.school = e.target.value;
+      saveValue("namaz_school", state.school);
+      if (state.isGpsMode) {
+        fetchByCoords(state.lat, state.lng);
+      } else {
+        fetchPrayerTimes(state.city, state.country);
+      }
+    });
+
+    document.getElementById("gps-btn").addEventListener("click", () => {
+      requestGpsLocation();
+    });
+
+    document.getElementById("world-search-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const cityInput = document.getElementById("custom-city").value.trim();
+      const countryInput = document.getElementById("custom-country").value.trim();
+      if (!cityInput || !countryInput) return;
+      fetchPrayerTimes(cityInput, countryInput);
+    });
+
+    // Запуск при открытии страницы
+    applyTheme();
+    renderAll();
+    fetchPrayerTimes(state.city, state.country);
+    // Регистрация Service Worker для офлайн-доступа (PWA)
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
