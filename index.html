@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Namoz Vaqtlari — Время Намаза</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -22,7 +22,10 @@
       --accent-dot: rgba(21, 92, 71, 0.28);
       --input-bg: #f7faf8;
       --compass-bg: #f7faf8;
-      --compass-label: #5b7369;
+      --compass-ring: #d9e6e0;
+      --compass-tick: rgba(13, 59, 46, 0.35);
+      --compass-label: #466156;
+      --nav-bg: rgba(255, 255, 255, 0.94);
     }
     html.dark {
       --bg-page: #0c1714;
@@ -36,8 +39,11 @@
       --border-soft: rgba(212, 175, 55, 0.18);
       --accent-dot: rgba(229, 193, 88, 0.35);
       --input-bg: #182e27;
-      --compass-bg: #182e27;
-      --compass-label: #9ab3a8;
+      --compass-bg: #10201b;
+      --compass-ring: rgba(212, 175, 55, 0.28);
+      --compass-tick: rgba(232, 242, 238, 0.32);
+      --compass-label: #a9c2b8;
+      --nav-bg: rgba(19, 36, 31, 0.95);
     }
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -56,12 +62,8 @@
       border-color: var(--border-soft);
       color: var(--text-main);
     }
-    .brand-text {
-      color: var(--text-brand);
-    }
-    .muted-text {
-      color: var(--text-muted);
-    }
+    .brand-text { color: var(--text-brand); }
+    .muted-text { color: var(--text-muted); }
     .themed-input {
       background: var(--input-bg);
       border-color: var(--border-soft);
@@ -74,7 +76,7 @@
     }
     html.dark .hero-pattern {
       background: linear-gradient(135deg, #0a2920 0%, #114032 60%, #154e3d 100%);
-      border: 1px solid rgba(212, 175, 55, 0.2);
+      border: 1px solid rgba(212, 175, 55, 0.22);
     }
     .hero-pattern::after {
       content: "";
@@ -100,9 +102,7 @@
       border-color: #d4af37;
       box-shadow: 0 6px 20px rgba(21, 92, 71, 0.16);
     }
-    .lang-btn, .tab-btn, .theme-btn {
-      color: var(--text-muted);
-    }
+    .lang-btn, .tab-btn, .theme-btn { color: var(--text-muted); }
     .lang-btn.active, .tab-btn.active, .theme-btn.active {
       background: #0d3b2e;
       color: #ffffff;
@@ -111,23 +111,42 @@
       background: #d4af37;
       color: #0c1714;
     }
+    .bottom-nav {
+      background: var(--nav-bg);
+      border-color: var(--border-soft);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+    .bottom-tab-btn { color: var(--text-muted); }
+    .bottom-tab-btn.active { color: var(--text-brand); }
+    .bottom-tab-btn.active .tab-icon-pill {
+      background: rgba(21, 92, 71, 0.14);
+    }
+    html.dark .bottom-tab-btn.active .tab-icon-pill {
+      background: rgba(212, 175, 55, 0.18);
+    }
     .today-row {
       background: var(--bg-today-row);
       font-weight: 700;
     }
-    #qibla-arrow-group {
-      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-      transform-origin: 60px 60px;
+    #qibla-dial-rotator {
+      transform-origin: 150px 150px;
+      transition: transform 0.18s linear;
     }
-    #compass-circle {
-      fill: var(--compass-bg);
-      stroke: var(--border-soft);
+    #qibla-kaaba-marker {
+      transform-origin: 150px 150px;
     }
-    #compass-e, #compass-s, #compass-w {
-      fill: var(--compass-label);
+    #compass-aligned-glow {
+      transition: opacity 0.25s ease;
     }
-    #compass-n {
-      fill: var(--text-brand);
+    .compass-aligned-card {
+      border-color: #10b981 !important;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18), 0 12px 30px rgba(16, 185, 129, 0.16) !important;
+    }
+    #mini-qibla-arrow {
+      transform-origin: 36px 36px;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
   </style>
   <meta name="theme-color" content="#0d3b2e" />
@@ -137,10 +156,10 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" href="icon.svg" />
 </head>
-<body class="min-h-screen antialiased">
-  <div class="max-w-2xl mx-auto px-4 py-6 sm:py-8">
+<body class="min-h-screen antialiased pb-24 sm:pb-10">
+  <div class="max-w-2xl mx-auto px-4 py-5 sm:py-8">
 
-    <!-- 1. ВЕРХНЯЯ ПАНЕЛЬ: Логотип, название и переключатель языков -->
+    <!-- 1. ВЕРХНЯЯ ПАНЕЛЬ -->
     <header class="flex items-center justify-between gap-3 mb-4">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-10 h-10 rounded-xl bg-[#0d3b2e] text-[#e5c158] flex items-center justify-center shrink-0 shadow-sm border border-amber-300/20">
@@ -148,9 +167,12 @@
             <path d="M12.3 2a10 10 0 1 0 9.4 13.4 8 8 0 1 1-9.4-13.4Z"/>
           </svg>
         </div>
-        <h1 id="app-title" class="text-lg sm:text-xl font-bold tracking-tight brand-text truncate">
-          Время Намаза
-        </h1>
+        <div class="min-w-0">
+          <h1 id="app-title" class="text-lg sm:text-xl font-bold tracking-tight brand-text truncate leading-tight">
+            Время Намаза
+          </h1>
+          <p class="text-[11px] muted-text leading-tight">v2.0</p>
+        </div>
       </div>
 
       <div class="inline-flex surface-card p-1 rounded-xl border shadow-sm shrink-0" role="group" aria-label="Language switcher">
@@ -160,17 +182,12 @@
       </div>
     </header>
 
-    <!-- 2. ВКЛАДКИ НАВИГАЦИИ: Сегодня / Календарь / Настройки -->
-    <nav class="surface-card border rounded-2xl p-1.5 grid grid-cols-3 gap-1.5 shadow-sm mb-6" aria-label="Main navigation">
-      <button type="button" data-tab="today" id="tab-today-btn" class="tab-btn rounded-xl py-2 px-2 text-xs sm:text-sm font-semibold transition cursor-pointer">
-        Сегодня
-      </button>
-      <button type="button" data-tab="calendar" id="tab-calendar-btn" class="tab-btn rounded-xl py-2 px-2 text-xs sm:text-sm font-semibold transition cursor-pointer">
-        Календарь
-      </button>
-      <button type="button" data-tab="settings" id="tab-settings-btn" class="tab-btn rounded-xl py-2 px-2 text-xs sm:text-sm font-semibold transition cursor-pointer">
-        Настройки
-      </button>
+    <!-- 2. ВЕРХНИЕ ВКЛАДКИ (для компьютера и планшета) -->
+    <nav class="hidden sm:grid surface-card border rounded-2xl p-1.5 grid-cols-4 gap-1.5 shadow-sm mb-6" aria-label="Main navigation">
+      <button type="button" data-tab="today" id="tab-today-btn" class="tab-btn rounded-xl py-2 px-2 text-sm font-semibold transition cursor-pointer">Сегодня</button>
+      <button type="button" data-tab="qibla" id="tab-qibla-btn" class="tab-btn rounded-xl py-2 px-2 text-sm font-semibold transition cursor-pointer">Кибла</button>
+      <button type="button" data-tab="calendar" id="tab-calendar-btn" class="tab-btn rounded-xl py-2 px-2 text-sm font-semibold transition cursor-pointer">Календарь</button>
+      <button type="button" data-tab="settings" id="tab-settings-btn" class="tab-btn rounded-xl py-2 px-2 text-sm font-semibold transition cursor-pointer">Настройки</button>
     </nav>
 
     <!-- СТАТУС ЗАГРУЗКИ / ОШИБКИ -->
@@ -180,7 +197,7 @@
     <!-- ВКЛАДКА 1: СЕГОДНЯ                                                    -->
     <!-- ===================================================================== -->
     <main id="view-today">
-      <!-- Главная карточка: Город, избранное, местное время, дата и таймер -->
+      <!-- Главная карточка -->
       <section class="hero-pattern rounded-3xl p-6 sm:p-8 text-white shadow-lg mb-5">
         <div class="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-5">
           <div class="min-w-0">
@@ -220,14 +237,19 @@
             <p id="tz-badge" class="text-[11px] text-emerald-100/70 mt-1 truncate max-w-[180px]">Asia/Tashkent</p>
           </div>
         </div>
+
+        <!-- Прогресс-бар до следующего намаза -->
+        <div class="relative z-10 mt-5">
+          <div class="w-full h-1.5 rounded-full bg-white/15 overflow-hidden">
+            <div id="prayer-progress-bar" class="h-full rounded-full bg-[#e5c158] transition-all duration-1000" style="width: 0%"></div>
+          </div>
+        </div>
       </section>
 
       <!-- Избранные города -->
       <section class="mb-5">
         <div class="flex items-center justify-between mb-2 px-1">
-          <h3 id="favorites-heading" class="text-xs font-bold uppercase tracking-wider muted-text">
-            Избранные города
-          </h3>
+          <h3 id="favorites-heading" class="text-xs font-bold uppercase tracking-wider muted-text">Избранные города</h3>
           <span id="favorites-count" class="text-xs muted-text"></span>
         </div>
         <div id="favorites-list" class="flex flex-wrap gap-2"></div>
@@ -253,9 +275,7 @@
         </div>
 
         <form id="world-search-form" class="border-t pt-3.5" style="border-color: var(--border-soft);">
-          <p id="world-search-label" class="text-xs font-semibold muted-text mb-2">
-            Или любой город мира
-          </p>
+          <p id="world-search-label" class="text-xs font-semibold muted-text mb-2">Или любой город мира</p>
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
             <input id="custom-city" type="text" placeholder="Город (напр. London)" class="themed-input sm:col-span-5 rounded-xl border px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700/30" required />
             <input id="custom-country" type="text" placeholder="Страна (напр. UK)" class="themed-input sm:col-span-4 rounded-xl border px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700/30" required />
@@ -272,47 +292,146 @@
           <h3 id="schedule-heading" class="text-sm font-bold brand-text">Расписание на сегодня</h3>
           <span id="hijri-display" class="text-xs font-medium muted-text"></span>
         </div>
-
         <div id="prayer-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
       </section>
 
-      <!-- Направление Киблы -->
-      <section class="surface-card rounded-2xl p-5 border shadow-sm">
-        <div class="flex flex-col sm:flex-row items-center gap-5">
-          <div class="shrink-0">
-            <svg width="120" height="120" viewBox="0 0 120 120" class="drop-shadow-sm" aria-label="Qibla compass">
-              <circle id="compass-circle" cx="60" cy="60" r="56" stroke-width="2"/>
-              <circle cx="60" cy="60" r="46" fill="none" stroke="#d4af37" stroke-width="1" stroke-dasharray="3 4" stroke-opacity="0.45"/>
-              <text id="compass-n" x="60" y="18" text-anchor="middle" font-size="11" font-weight="700">N</text>
-              <text id="compass-e" x="105" y="64" text-anchor="middle" font-size="10" font-weight="600">E</text>
-              <text id="compass-s" x="60" y="110" text-anchor="middle" font-size="10" font-weight="600">S</text>
-              <text id="compass-w" x="15" y="64" text-anchor="middle" font-size="10" font-weight="600">W</text>
-              <g id="qibla-arrow-group">
-                <polygon points="60,18 67,56 60,50 53,56" fill="#d4af37" stroke="#0d3b2e" stroke-width="1"/>
-                <polygon points="60,96 64,62 60,66 56,62" fill="#88a398" opacity="0.5"/>
+      <!-- Компактная карточка-переход на живой компас Киблы -->
+      <section class="surface-card rounded-2xl p-4 sm:p-5 border shadow-sm">
+        <div class="flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <svg width="64" height="64" viewBox="0 0 72 72" class="shrink-0" aria-hidden="true">
+              <circle cx="36" cy="36" r="32" fill="var(--compass-bg)" stroke="var(--compass-ring)" stroke-width="2"/>
+              <text x="36" y="13" text-anchor="middle" font-size="8" font-weight="700" fill="var(--text-brand)">N</text>
+              <g id="mini-qibla-arrow">
+                <polygon points="36,12 41,34 36,30 31,34" fill="#d4af37" stroke="#0d3b2e" stroke-width="0.8"/>
+                <polygon points="36,56 39,38 36,41 33,38" fill="#88a398" opacity="0.45"/>
               </g>
-              <circle cx="60" cy="60" r="4.5" fill="#0d3b2e"/>
-              <circle cx="60" cy="60" r="1.8" fill="#f5dc82"/>
+              <circle cx="36" cy="36" r="3" fill="#0d3b2e"/>
             </svg>
+            <div class="min-w-0">
+              <p id="mini-qibla-title" class="text-xs font-bold uppercase tracking-wider muted-text">Кибла</p>
+              <p class="text-lg sm:text-xl font-extrabold brand-text tabular-nums">
+                <span id="mini-qibla-angle">240.3°</span>
+                <span id="mini-qibla-dir" class="text-xs font-semibold px-2 py-0.5 ml-1 rounded-full bg-amber-50 text-amber-900 border border-amber-200 align-middle">ЮЗ</span>
+              </p>
+              <p id="mini-qibla-dist" class="text-xs muted-text mt-0.5">~3 619 км до Каабы</p>
+            </div>
           </div>
 
-          <div class="text-center sm:text-left min-w-0 flex-1">
-            <p id="qibla-title" class="text-xs font-bold uppercase tracking-wider muted-text">Направление Киблы</p>
-            <div class="flex items-baseline justify-center sm:justify-start gap-2.5 mt-1 flex-wrap">
-              <span id="qibla-angle" class="text-3xl font-extrabold tabular-nums brand-text">240°</span>
-              <span id="qibla-dir" class="text-sm font-semibold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200">ЮЗ</span>
-            </div>
-            <p id="qibla-coords" class="text-xs muted-text mt-2 tabular-nums">41.30° N, 69.24° E</p>
-            <p id="qibla-hint" class="text-xs muted-text mt-1">
-              Стрелка показывает угол на Каабу (Мекка) по часовой стрелке от севера.
-            </p>
-          </div>
+          <button id="open-qibla-btn" type="button" class="rounded-xl bg-[#0d3b2e] hover:bg-[#155c47] text-white text-xs sm:text-sm font-semibold px-3.5 py-2.5 transition cursor-pointer shrink-0 whitespace-nowrap">
+            Открыть компас →
+          </button>
         </div>
       </section>
     </main>
 
     <!-- ===================================================================== -->
-    <!-- ВКЛАДКА 2: КАЛЕНДАРЬ НА МЕСЯЦ                                         -->
+    <!-- ВКЛАДКА 2: ЖИВОЙ КОМПАС КИБЛЫ (как в профессиональных pray-приложениях)-->
+    <!-- ===================================================================== -->
+    <section id="view-qibla" class="hidden space-y-4">
+      <div id="qibla-main-card" class="surface-card rounded-3xl p-5 sm:p-7 border shadow-sm transition-all">
+        <!-- Заголовок и кнопка запуска живого компаса -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div class="min-w-0">
+            <h2 id="qibla-page-title" class="text-lg sm:text-xl font-extrabold brand-text">Компас Киблы</h2>
+            <p id="qibla-city-subtitle" class="text-xs muted-text mt-0.5 truncate">Ташкент, Узбекистан · 41.30° N, 69.24° E</p>
+          </div>
+          <button id="live-compass-btn" type="button" class="rounded-xl bg-[#0d3b2e] hover:bg-[#155c47] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 transition cursor-pointer shrink-0 inline-flex items-center justify-center gap-2">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+            </svg>
+            <span id="live-compass-btn-label">Включить живой компас</span>
+          </button>
+        </div>
+
+        <!-- Подсказка поворота в реальном времени -->
+        <div id="qibla-guidance-box" class="rounded-2xl px-4 py-3 text-center mb-5 border surface-subtle">
+          <p id="qibla-guidance-text" class="text-sm sm:text-base font-bold brand-text">
+            Включите живой компас на телефоне или проверьте угол вручную ниже
+          </p>
+          <p id="qibla-sensor-status" class="text-xs muted-text mt-0.5"></p>
+        </div>
+
+        <!-- Большой вращающийся компас -->
+        <div class="flex flex-col items-center justify-center my-2">
+          <div class="relative w-full max-w-[310px] aspect-square flex items-center justify-center">
+            <!-- Неподвижный верхний указатель (куда направлен верх телефона) -->
+            <div class="absolute top-0 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center pointer-events-none">
+              <div id="phone-top-pointer" class="w-0 h-0 border-l-[9px] border-r-[9px] border-t-[14px] border-l-transparent border-r-transparent border-t-[#d4af37] drop-shadow"></div>
+            </div>
+
+            <svg viewBox="0 0 300 300" class="w-full h-full drop-shadow-sm" aria-label="Live Qibla compass">
+              <!-- Внешнее кольцо -->
+              <circle cx="150" cy="150" r="134" fill="var(--compass-bg)" stroke="var(--compass-ring)" stroke-width="3"/>
+              <!-- Свечение при точном совпадении с Киблой -->
+              <circle id="compass-aligned-glow" cx="150" cy="150" r="134" fill="rgba(16, 185, 129, 0.14)" stroke="#10b981" stroke-width="4" opacity="0"/>
+
+              <!-- Вращающийся диск компаса (север/восток/юг/запад + деления + маркер Каабы) -->
+              <g id="qibla-dial-rotator">
+                <circle cx="150" cy="150" r="122" fill="none" stroke="var(--compass-ring)" stroke-width="1"/>
+                <circle cx="150" cy="150" r="92" fill="none" stroke="var(--compass-ring)" stroke-width="1" stroke-dasharray="3 5"/>
+
+                <!-- Деления шкалы добавляются через JS -->
+                <g id="compass-ticks-layer"></g>
+
+                <!-- Подписи сторон света (вращаются вместе с диском!) -->
+                <text id="big-compass-n" x="150" y="54" text-anchor="middle" font-size="18" font-weight="800" fill="#dc2626">С</text>
+                <text id="big-compass-e" x="250" y="156" text-anchor="middle" font-size="16" font-weight="700" fill="var(--compass-label)">В</text>
+                <text id="big-compass-s" x="150" y="256" text-anchor="middle" font-size="16" font-weight="700" fill="var(--compass-label)">Ю</text>
+                <text id="big-compass-w" x="50" y="156" text-anchor="middle" font-size="16" font-weight="700" fill="var(--compass-label)">З</text>
+
+                <!-- Маркер направления Киблы (стрелка + мини-иконка Каабы) -->
+                <g id="qibla-kaaba-marker">
+                  <line x1="150" y1="150" x2="150" y2="34" stroke="#d4af37" stroke-width="3.5" stroke-linecap="round"/>
+                  <polygon points="150,24 159,42 150,37 141,42" fill="#d4af37" stroke="#0d3b2e" stroke-width="1"/>
+                  <!-- Иконка Каабы -->
+                  <rect x="140" y="60" width="20" height="20" rx="3" fill="#111827" stroke="#e5c158" stroke-width="1.5"/>
+                  <rect x="140" y="65" width="20" height="3.2" fill="#e5c158"/>
+                </g>
+              </g>
+
+              <!-- Центральная ось и текущий угол -->
+              <circle cx="150" cy="150" r="28" fill="var(--bg-card)" stroke="var(--compass-ring)" stroke-width="2"/>
+              <text id="dial-center-angle" x="150" y="155" text-anchor="middle" font-size="14" font-weight="800" fill="var(--text-brand)" class="tabular-nums">240°</text>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 3 информационные плитки под компасом -->
+        <div class="grid grid-cols-3 gap-2.5 mt-4 text-center">
+          <div class="surface-subtle rounded-2xl p-3 border">
+            <p id="stat-heading-label" class="text-[11px] font-semibold muted-text">Ваш курс</p>
+            <p id="stat-heading-value" class="text-lg sm:text-xl font-extrabold brand-text tabular-nums mt-0.5">—</p>
+          </div>
+          <div class="surface-subtle rounded-2xl p-3 border">
+            <p id="stat-qibla-label" class="text-[11px] font-semibold muted-text">Угол Киблы</p>
+            <p id="stat-qibla-value" class="text-lg sm:text-xl font-extrabold brand-text tabular-nums mt-0.5">240.3°</p>
+          </div>
+          <div class="surface-subtle rounded-2xl p-3 border">
+            <p id="stat-dist-label" class="text-[11px] font-semibold muted-text">До Каабы</p>
+            <p id="stat-dist-value" class="text-lg sm:text-xl font-extrabold brand-text tabular-nums mt-0.5">3 619 км</p>
+          </div>
+        </div>
+
+        <!-- Ручная проверка / симулятор для компьютера -->
+        <div class="surface-subtle rounded-2xl p-4 border mt-4">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <label for="manual-heading-slider" id="manual-slider-label" class="text-xs font-semibold muted-text">
+              Ручная проверка (поворот телефона)
+            </label>
+            <span id="manual-slider-val" class="text-xs font-bold brand-text tabular-nums">0° (С)</span>
+          </div>
+          <input id="manual-heading-slider" type="range" min="0" max="359" value="0" class="w-full accent-[#d4af37] cursor-pointer" />
+          <p id="qibla-howto-text" class="text-xs muted-text mt-2">
+            Держите телефон ровно горизонтально и поворачивайтесь, пока золотая иконка Каабы не совпадет с верхним указателем.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ВКЛАДКА 3: КАЛЕНДАРЬ НА МЕСЯЦ                                         -->
     <!-- ===================================================================== -->
     <section id="view-calendar" class="hidden">
       <div class="surface-card rounded-2xl border shadow-sm overflow-hidden">
@@ -323,13 +442,9 @@
           </div>
 
           <div class="flex items-center gap-2 shrink-0">
-            <button id="cal-prev-btn" type="button" class="surface-subtle rounded-xl border w-9 h-9 flex items-center justify-center font-bold hover:opacity-80 transition cursor-pointer" aria-label="Previous month">
-              ‹
-            </button>
-            <span id="cal-month-label" class="text-xs sm:text-sm font-bold min-w-[120px] text-center brand-text"></span>
-            <button id="cal-next-btn" type="button" class="surface-subtle rounded-xl border w-9 h-9 flex items-center justify-center font-bold hover:opacity-80 transition cursor-pointer" aria-label="Next month">
-              ›
-            </button>
+            <button id="cal-prev-btn" type="button" class="surface-subtle rounded-xl border w-9 h-9 flex items-center justify-center font-bold hover:opacity-80 transition cursor-pointer" aria-label="Previous month">‹</button>
+            <span id="cal-month-label" class="text-xs sm:text-sm font-bold min-w-[130px] text-center brand-text"></span>
+            <button id="cal-next-btn" type="button" class="surface-subtle rounded-xl border w-9 h-9 flex items-center justify-center font-bold hover:opacity-80 transition cursor-pointer" aria-label="Next month">›</button>
           </div>
         </div>
 
@@ -355,10 +470,10 @@
     </section>
 
     <!-- ===================================================================== -->
-    <!-- ВКЛАДКА 3: НАСТРОЙКИ                                                  -->
+    <!-- ВКЛАДКА 4: НАСТРОЙКИ                                                  -->
     <!-- ===================================================================== -->
     <section id="view-settings" class="hidden space-y-4">
-      <!-- Тема оформления (Светлая / Темная) -->
+      <!-- Тема оформления -->
       <div class="surface-card rounded-2xl p-5 border shadow-sm">
         <h2 id="settings-theme-title" class="text-sm font-bold brand-text mb-1">Тема оформления</h2>
         <p id="settings-theme-desc" class="text-xs muted-text mb-3.5">
@@ -366,12 +481,8 @@
         </p>
 
         <div class="inline-flex surface-subtle p-1 rounded-xl border w-full sm:w-auto" role="group" aria-label="Theme switcher">
-          <button type="button" data-theme="light" id="theme-light-btn" class="theme-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">
-            Светлая
-          </button>
-          <button type="button" data-theme="dark" id="theme-dark-btn" class="theme-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">
-            Темная
-          </button>
+          <button type="button" data-theme="light" id="theme-light-btn" class="theme-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">Светлая</button>
+          <button type="button" data-theme="dark" id="theme-dark-btn" class="theme-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">Темная</button>
         </div>
       </div>
 
@@ -386,22 +497,18 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label for="method-select" id="method-select-label" class="block text-xs font-semibold muted-text mb-1.5">
-              Метод расчета
-            </label>
+            <label for="method-select" id="method-select-label" class="block text-xs font-semibold muted-text mb-1.5">Метод расчета</label>
             <select id="method-select" class="themed-input w-full rounded-xl border px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-700/30"></select>
           </div>
 
           <div>
-            <label for="school-select" id="school-select-label" class="block text-xs font-semibold muted-text mb-1.5">
-              Мазхаб (для Асра)
-            </label>
+            <label for="school-select" id="school-select-label" class="block text-xs font-semibold muted-text mb-1.5">Мазхаб (для Асра)</label>
             <select id="school-select" class="themed-input w-full rounded-xl border px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-700/30"></select>
           </div>
         </div>
       </div>
 
-      <!-- Мягкое звуковое напоминание -->
+      <!-- Звуковое напоминание -->
       <div class="surface-card rounded-2xl p-5 border shadow-sm">
         <div class="flex items-center justify-between gap-4">
           <div>
@@ -431,14 +538,62 @@
     </footer>
   </div>
 
+  <!-- НИЖНЯЯ НАВИГАЦИЯ ДЛЯ ТЕЛЕФОНОВ (как в настоящем мобильном приложении) -->
+  <nav class="bottom-nav fixed bottom-0 inset-x-0 border-t grid grid-cols-4 sm:hidden z-40 px-1 pt-1.5" aria-label="Mobile navigation">
+    <button type="button" data-tab="today" class="bottom-tab-btn flex flex-col items-center justify-center py-1 gap-0.5 cursor-pointer">
+      <span class="tab-icon-pill rounded-full px-3 py-1 transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+        </svg>
+      </span>
+      <span id="mob-tab-today" class="text-[11px] font-semibold">Сегодня</span>
+    </button>
+
+    <button type="button" data-tab="qibla" class="bottom-tab-btn flex flex-col items-center justify-center py-1 gap-0.5 cursor-pointer">
+      <span class="tab-icon-pill rounded-full px-3 py-1 transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/>
+          <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+        </svg>
+      </span>
+      <span id="mob-tab-qibla" class="text-[11px] font-semibold">Кибла</span>
+    </button>
+
+    <button type="button" data-tab="calendar" class="bottom-tab-btn flex flex-col items-center justify-center py-1 gap-0.5 cursor-pointer">
+      <span class="tab-icon-pill rounded-full px-3 py-1 transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="18" rx="2"/>
+          <path d="M16 2v4M8 2v4M3 10h18"/>
+        </svg>
+      </span>
+      <span id="mob-tab-calendar" class="text-[11px] font-semibold">Календарь</span>
+    </button>
+
+    <button type="button" data-tab="settings" class="bottom-tab-btn flex flex-col items-center justify-center py-1 gap-0.5 cursor-pointer">
+      <span class="tab-icon-pill rounded-full px-3 py-1 transition">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.69.29 1.15.96 1.15 1.72 0 .76-.46 1.43-1.15 1.72Z"/>
+        </svg>
+      </span>
+      <span id="mob-tab-settings" class="text-[11px] font-semibold">Настройки</span>
+    </button>
+  </nav>
+
   <script>
     // =========================================================================
-    // ЧАСТЬ 1: ПЕРЕВОДЫ (i18n) — все надписи интерфейса на 3 языках
+    // ЧАСТЬ 1: ПЕРЕВОДЫ И КОРРЕКТНЫЕ УЗБЕКСКИЕ ДАТЫ
     // =========================================================================
+    const UZ_WEEKDAYS = ["Yakshanba", "Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba"];
+    const UZ_MONTHS = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
+    const UZ_MONTHS_CAP = ["Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", "Iyul", "Avgust", "Sentabr", "Oktabr", "Noyabr", "Dekabr"];
+
     const TRANSLATIONS = {
       uz: {
         appTitle: "Namoz Vaqtlari",
         tabToday: "Bugun",
+        tabQibla: "Qibla",
         tabCalendar: "Taqvim",
         tabSettings: "Sozlamalar",
         localTimeLabel: "Mahalliy vaqt:",
@@ -449,8 +604,6 @@
         favSaved: "Sevimlilarda",
         favEmpty: "Hozircha sevimli shaharlar yoʻq. Yuqoridagi ☆ tugmasini bosing.",
         uzSelectLabel: "Oʻzbekiston shaharlari",
-        methodSelectLabel: "Hisoblash usuli",
-        schoolSelectLabel: "Mazhab (Asr uchun)",
         worldSearchLabel: "Yoki dunyoning istalgan shahri",
         gpsBtnLabel: "Mening joylashuvim (GPS)",
         gpsLoading: "GPS koordinatalari aniqlanmoqda...",
@@ -460,8 +613,24 @@
         countryPlaceholder: "Davlat (masalan, UK)",
         searchBtn: "Koʻrsatish",
         scheduleHeading: "Bugungi jadval",
-        qiblaTitle: "Qibla yoʻnalishi",
-        qiblaHint: "Koʻrsatkich shimoldan soat strelkasi boʻyicha Kaʼba (Makka) tomonini koʻrsatadi.",
+        miniQiblaTitle: "Qibla yoʻnalishi",
+        openQiblaBtn: "Kompasni ochish →",
+        kmToKaaba: "km Kaʼbagacha",
+        qiblaPageTitle: "Qibla kompasi",
+        liveCompassOn: "Jonli kompasni yoqish",
+        liveCompassActive: "Jonli kompas faol",
+        sensorWaiting: "Telefoningizni tekis tuting va aylantiring...",
+        sensorUnsupported: "Bu qurilmada kompas datchigi yoʻq — pastdagi slayderdan foydalaning.",
+        sensorDenied: "Kompas datchigiga ruxsat berilmadi. Pastdagi slayder bilan sinab koʻring.",
+        guidanceIdle: "Telefonda jonli kompasni yoqing yoki pastdagi slayder bilan burchakni tekshiring.",
+        guidanceAligned: "Siz toʻgʻri Qiblaga qarab turibsiz!",
+        guidanceRight: (deg) => `Oʻngga ${deg}° buriling ↻`,
+        guidanceLeft: (deg) => `Chapga ${deg}° buriling ↺`,
+        statHeadingLabel: "Yoʻnalishingiz",
+        statQiblaLabel: "Qibla burchagi",
+        statDistLabel: "Kaʼbagacha",
+        manualSliderLabel: "Qoʻlda tekshirish (telefon burchagi)",
+        qiblaHowto: "Telefonni gorizontal tuting va oltin Kaʼba belgisi tepa koʻrsatkichga toʻgʻri kelguncha aylaning.",
         compass: ["Sh", "Shq", "J", "Gʻ"],
         cardinals: ["Sh", "Sh-Shq", "Shq", "J-Shq", "J", "J-Gʻ", "Gʻ", "Sh-Gʻ"],
         calTitle: "Oylik taqvim",
@@ -474,6 +643,8 @@
         themeDark: "Qorongʻi",
         settingsCalcTitle: "Hisoblash sozlamalari",
         settingsCalcDesc: "Bu sozlamalar bugungi jadval va oylik taqvimga birdek qoʻllaniladi.",
+        methodSelectLabel: "Hisoblash usuli",
+        schoolSelectLabel: "Mazhab (Asr uchun)",
         settingsSoundTitle: "Ovozli eslatma",
         settingsSoundDesc: "Taymer 00:00:00 ga yetganda qisqa mayin signal chalinadi (sahifa ochiq boʻlsa).",
         soundOn: "Yoqilgan",
@@ -485,32 +656,16 @@
         footerText: "Aladhan API · 2026 Made by Alixan",
         bugLabel: "Xatolik haqida xabar berish:",
         tomorrowSuffix: "(ertaga)",
-        prayersShort: {
-          Fajr: "Bomdod",
-          Sunrise: "Quyosh",
-          Dhuhr: "Peshin",
-          Asr: "Asr",
-          Maghrib: "Shom",
-          Isha: "Xufton"
-        },
-        prayers: {
-          Fajr: "Bomdod",
-          Sunrise: "Quyosh",
-          Dhuhr: "Peshin",
-          Asr: "Asr",
-          Maghrib: "Shom",
-          Isha: "Xufton"
-        },
-        schools: {
-          "1": "Hanafiy",
-          "0": "Shofeʼiy / boshqa"
-        },
+        prayersShort: { Fajr: "Bomdod", Sunrise: "Quyosh", Dhuhr: "Peshin", Asr: "Asr", Maghrib: "Shom", Isha: "Xufton" },
+        prayers: { Fajr: "Bomdod", Sunrise: "Quyosh", Dhuhr: "Peshin", Asr: "Asr", Maghrib: "Shom", Isha: "Xufton" },
+        schools: { "1": "Hanafiy", "0": "Shofeʼiy / boshqa" },
         countryUz: "Oʻzbekiston",
         locale: "uz-UZ"
       },
       ru: {
         appTitle: "Время Намаза",
         tabToday: "Сегодня",
+        tabQibla: "Кибла",
         tabCalendar: "Календарь",
         tabSettings: "Настройки",
         localTimeLabel: "Местное время:",
@@ -521,8 +676,6 @@
         favSaved: "В избранном",
         favEmpty: "Пока нет избранных городов. Нажмите ☆ выше, чтобы сохранить.",
         uzSelectLabel: "Города Узбекистана",
-        methodSelectLabel: "Метод расчета",
-        schoolSelectLabel: "Мазхаб (для Асра)",
         worldSearchLabel: "Или любой город мира",
         gpsBtnLabel: "Моё местоположение (GPS)",
         gpsLoading: "Определяем ваши координаты...",
@@ -532,8 +685,24 @@
         countryPlaceholder: "Страна (напр. UK)",
         searchBtn: "Показать",
         scheduleHeading: "Расписание на сегодня",
-        qiblaTitle: "Направление Киблы",
-        qiblaHint: "Стрелка показывает угол на Каабу (Мекка) по часовой стрелке от севера.",
+        miniQiblaTitle: "Направление Киблы",
+        openQiblaBtn: "Открыть компас →",
+        kmToKaaba: "км до Каабы",
+        qiblaPageTitle: "Компас Киблы",
+        liveCompassOn: "Включить живой компас",
+        liveCompassActive: "Живой компас включен",
+        sensorWaiting: "Держите телефон ровно и медленно поворачивайтесь...",
+        sensorUnsupported: "В этом устройстве нет датчика компаса — используйте ползунок ниже.",
+        sensorDenied: "Доступ к датчику компаса запрещен. Можно проверить вручную ниже.",
+        guidanceIdle: "Включите живой компас на телефоне или покрутите ползунок ниже.",
+        guidanceAligned: "Вы смотрите прямо на Киблу!",
+        guidanceRight: (deg) => `Повернитесь вправо на ${deg}° ↻`,
+        guidanceLeft: (deg) => `Повернитесь влево на ${deg}° ↺`,
+        statHeadingLabel: "Ваш курс",
+        statQiblaLabel: "Угол Киблы",
+        statDistLabel: "До Каабы",
+        manualSliderLabel: "Ручная проверка (поворот телефона)",
+        qiblaHowto: "Держите телефон горизонтально и поворачивайтесь, пока золотая иконка Каабы не совпадет с верхним указателем.",
         compass: ["С", "В", "Ю", "З"],
         cardinals: ["С", "СВ", "В", "ЮВ", "Ю", "ЮЗ", "З", "СЗ"],
         calTitle: "Календарь на месяц",
@@ -546,6 +715,8 @@
         themeDark: "Темная",
         settingsCalcTitle: "Параметры расчета",
         settingsCalcDesc: "Эти настройки применяются и к сегодняшнему расписанию, и к календарю на месяц.",
+        methodSelectLabel: "Метод расчета",
+        schoolSelectLabel: "Мазхаб (для Асра)",
         settingsSoundTitle: "Звуковой сигнал",
         settingsSoundDesc: "Короткий мягкий сигнал, когда таймер доходит до 00:00:00 (если вкладка открыта).",
         soundOn: "Вкл",
@@ -557,32 +728,16 @@
         footerText: "Aladhan API · 2026 Made by Alixan",
         bugLabel: "Сообщить об ошибке:",
         tomorrowSuffix: "(завтра)",
-        prayersShort: {
-          Fajr: "Фаджр",
-          Sunrise: "Восход",
-          Dhuhr: "Зухр",
-          Asr: "Аср",
-          Maghrib: "Магриб",
-          Isha: "Иша"
-        },
-        prayers: {
-          Fajr: "Фаджр (Бомдод)",
-          Sunrise: "Восход",
-          Dhuhr: "Зухр (Пешин)",
-          Asr: "Аср",
-          Maghrib: "Магриб (Шом)",
-          Isha: "Иша (Хуфтон)"
-        },
-        schools: {
-          "1": "Ханафитский",
-          "0": "Шафиитский / др."
-        },
+        prayersShort: { Fajr: "Фаджр", Sunrise: "Восход", Dhuhr: "Зухр", Asr: "Аср", Maghrib: "Магриб", Isha: "Иша" },
+        prayers: { Fajr: "Фаджр (Бомдод)", Sunrise: "Восход", Dhuhr: "Зухр (Пешин)", Asr: "Аср", Maghrib: "Магриб (Шом)", Isha: "Иша (Хуфтон)" },
+        schools: { "1": "Ханафитский", "0": "Шафиитский / др." },
         countryUz: "Узбекистан",
         locale: "ru-RU"
       },
       en: {
         appTitle: "Prayer Times",
         tabToday: "Today",
+        tabQibla: "Qibla",
         tabCalendar: "Calendar",
         tabSettings: "Settings",
         localTimeLabel: "Local time:",
@@ -593,8 +748,6 @@
         favSaved: "Saved",
         favEmpty: "No favorite cities yet. Tap ☆ above to save the current city.",
         uzSelectLabel: "Cities in Uzbekistan",
-        methodSelectLabel: "Calculation method",
-        schoolSelectLabel: "Madhhab (for Asr)",
         worldSearchLabel: "Or any city worldwide",
         gpsBtnLabel: "Use my location (GPS)",
         gpsLoading: "Detecting your GPS location...",
@@ -604,8 +757,24 @@
         countryPlaceholder: "Country (e.g. UK)",
         searchBtn: "Show",
         scheduleHeading: "Today's schedule",
-        qiblaTitle: "Qibla direction",
-        qiblaHint: "The arrow shows the clockwise bearing toward the Kaaba (Makkah) from True North.",
+        miniQiblaTitle: "Qibla direction",
+        openQiblaBtn: "Open compass →",
+        kmToKaaba: "km to Kaaba",
+        qiblaPageTitle: "Qibla Compass",
+        liveCompassOn: "Enable live compass",
+        liveCompassActive: "Live compass active",
+        sensorWaiting: "Hold your phone flat and slowly rotate...",
+        sensorUnsupported: "No compass sensor detected on this device — use the slider below.",
+        sensorDenied: "Compass permission was denied. You can test manually using the slider below.",
+        guidanceIdle: "Enable the live compass on your phone or drag the slider below to preview.",
+        guidanceAligned: "You are facing the Qibla!",
+        guidanceRight: (deg) => `Turn right ${deg}° ↻`,
+        guidanceLeft: (deg) => `Turn left ${deg}° ↺`,
+        statHeadingLabel: "Your heading",
+        statQiblaLabel: "Qibla angle",
+        statDistLabel: "To Kaaba",
+        manualSliderLabel: "Manual preview (phone rotation)",
+        qiblaHowto: "Hold your phone flat and rotate until the golden Kaaba icon lines up with the top marker.",
         compass: ["N", "E", "S", "W"],
         cardinals: ["N", "NE", "E", "SE", "S", "SW", "W", "NW"],
         calTitle: "Monthly calendar",
@@ -618,6 +787,8 @@
         themeDark: "Dark",
         settingsCalcTitle: "Calculation settings",
         settingsCalcDesc: "Applied to both today's schedule and the monthly calendar.",
+        methodSelectLabel: "Calculation method",
+        schoolSelectLabel: "Madhhab (for Asr)",
         settingsSoundTitle: "Sound alert",
         settingsSoundDesc: "Plays a soft chime when the countdown hits 00:00:00 while this tab is open.",
         soundOn: "On",
@@ -629,26 +800,9 @@
         footerText: "Aladhan API · 2026 Made by Alixan",
         bugLabel: "Report an issue:",
         tomorrowSuffix: "(tomorrow)",
-        prayersShort: {
-          Fajr: "Fajr",
-          Sunrise: "Sunrise",
-          Dhuhr: "Dhuhr",
-          Asr: "Asr",
-          Maghrib: "Maghrib",
-          Isha: "Isha"
-        },
-        prayers: {
-          Fajr: "Fajr",
-          Sunrise: "Sunrise",
-          Dhuhr: "Dhuhr",
-          Asr: "Asr",
-          Maghrib: "Maghrib",
-          Isha: "Isha"
-        },
-        schools: {
-          "1": "Hanafi",
-          "0": "Shafi'i / Standard"
-        },
+        prayersShort: { Fajr: "Fajr", Sunrise: "Sunrise", Dhuhr: "Dhuhr", Asr: "Asr", Maghrib: "Maghrib", Isha: "Isha" },
+        prayers: { Fajr: "Fajr", Sunrise: "Sunrise", Dhuhr: "Dhuhr", Asr: "Asr", Maghrib: "Maghrib", Isha: "Isha" },
+        schools: { "1": "Hanafi", "0": "Shafi'i / Standard" },
         countryUz: "Uzbekistan",
         locale: "en-GB"
       }
@@ -678,17 +832,8 @@
     ];
 
     const PRAYER_KEYS = ["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"];
-
-    // Проверенные данные Aladhan для Ташкента (26 декабря 2026) как резервный вариант
     const TASHKENT_FALLBACK = {
-      timings: {
-        Fajr: "06:09",
-        Sunrise: "07:47",
-        Dhuhr: "12:23",
-        Asr: "14:42",
-        Maghrib: "17:22",
-        Isha: "18:17"
-      },
+      timings: { Fajr: "06:09", Sunrise: "07:47", Dhuhr: "12:23", Asr: "14:42", Maghrib: "17:22", Isha: "18:17" },
       hijri: "17 Rajab 1448 AH",
       gregorian: "26 Dec 2026",
       timezone: "Asia/Tashkent",
@@ -703,21 +848,11 @@
     // ЧАСТЬ 2: СОСТОЯНИЕ И ХРАНИЛИЩЕ
     // =========================================================================
     function loadSaved(key, fallback) {
-      try {
-        return localStorage.getItem(key) || fallback;
-      } catch (e) {
-        return fallback;
-      }
+      try { return localStorage.getItem(key) || fallback; } catch (e) { return fallback; }
     }
-
     function saveValue(key, value) {
-      try {
-        localStorage.setItem(key, value);
-      } catch (e) {
-        // Игнорируем ограничения localStorage
-      }
+      try { localStorage.setItem(key, value); } catch (e) {}
     }
-
     function loadFavorites() {
       try {
         const raw = localStorage.getItem("namaz_favorites");
@@ -725,12 +860,9 @@
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed)) return parsed;
         }
-      } catch (e) {
-        // Игнорируем ошибку парсинга
-      }
+      } catch (e) {}
       return [{ city: "Tashkent", country: "Uzbekistan" }];
     }
-
     function saveFavorites() {
       saveValue("namaz_favorites", JSON.stringify(state.favorites));
     }
@@ -759,12 +891,17 @@
       calMonth: initialNow.getMonth() + 1,
       calDays: [],
       calLoadedKey: "",
-      countdownTimer: null
+      countdownTimer: null,
+      // Состояние живого компаса
+      liveCompassActive: false,
+      liveHeading: 0,
+      hasSensorReading: false,
+      wasAligned: false,
+      orientationListener: null
     };
 
     function applyTheme() {
-      const isDark = state.theme === "dark";
-      document.documentElement.classList.toggle("dark", isDark);
+      document.documentElement.classList.toggle("dark", state.theme === "dark");
       document.querySelectorAll(".theme-btn").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.theme === state.theme);
       });
@@ -775,8 +912,7 @@
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
         const ctx = new AudioCtx();
-        const notes = [523.25, 659.25, 783.99];
-        notes.forEach((freq, i) => {
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = "sine";
@@ -790,9 +926,7 @@
           osc.start(start);
           osc.stop(start + 0.6);
         });
-      } catch (e) {
-        // Если аудио заблокировано браузером, тихо пропускаем
-      }
+      } catch (e) {}
     }
 
     function favKey(city, country) {
@@ -806,7 +940,7 @@
     }
 
     // =========================================================================
-    // ЧАСТЬ 3: ЗАГРУЗКА ДАННЫХ НА СЕГОДНЯ И НА МЕСЯЦ (Aladhan API)
+    // ЧАСТЬ 3: ЗАГРУЗКА ДАННЫХ (Aladhan API)
     // =========================================================================
     function cleanTime(raw) {
       return String(raw || "").split(" ")[0].slice(0, 5);
@@ -843,30 +977,22 @@
         saveValue("namaz_country", labelCountry);
       }
       saveValue("namaz_timezone", state.timezone);
-
-      // Сбрасываем кэш календаря при смене города/метода/мазхаба
       state.calLoadedKey = "";
 
       hideStatus();
       renderAll();
-      if (state.activeTab === "calendar") {
-        fetchMonthlyCalendar();
-      }
+      if (state.activeTab === "calendar") fetchMonthlyCalendar();
     }
 
     async function fetchPrayerTimes(city, country) {
       const t = TRANSLATIONS[state.lang];
       showStatus(t.loading, "info");
-
       const url = `https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city)}&country=${encodeURIComponent(country)}&method=${encodeURIComponent(state.method)}&school=${encodeURIComponent(state.school)}`;
-
       try {
         const res = await fetch(url);
         if (!res.ok) throw new Error("HTTP " + res.status);
         const json = await res.json();
-        if (json.code !== 200 || !json.data || !json.data.timings) {
-          throw new Error("Invalid API response");
-        }
+        if (json.code !== 200 || !json.data || !json.data.timings) throw new Error("Invalid API response");
         applyApiData(json, city, country, false);
       } catch (err) {
         if (city === "Tashkent" || !state.timings) {
@@ -891,16 +1017,12 @@
     async function fetchByCoords(lat, lng) {
       const t = TRANSLATIONS[state.lang];
       showStatus(t.loading, "info");
-
       const url = `https://api.aladhan.com/v1/timings?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lng)}&method=${encodeURIComponent(state.method)}&school=${encodeURIComponent(state.school)}`;
-
       try {
         const res = await fetch(url);
         if (!res.ok) throw new Error("HTTP " + res.status);
         const json = await res.json();
-        if (json.code !== 200 || !json.data || !json.data.timings) {
-          throw new Error("Invalid API response");
-        }
+        if (json.code !== 200 || !json.data || !json.data.timings) throw new Error("Invalid API response");
         state.lat = lat;
         state.lng = lng;
         applyApiData(json, t.gpsCityName, `${lat.toFixed(2)}, ${lng.toFixed(2)}`, true);
@@ -919,7 +1041,6 @@
         renderCalendar();
         return;
       }
-
       const msgEl = document.getElementById("cal-message");
       const wrapEl = document.getElementById("cal-table-wrap");
       msgEl.textContent = t.calLoading;
@@ -934,9 +1055,7 @@
         const res = await fetch(url);
         if (!res.ok) throw new Error("HTTP " + res.status);
         const json = await res.json();
-        if (json.code !== 200 || !Array.isArray(json.data)) {
-          throw new Error("Invalid calendar response");
-        }
+        if (json.code !== 200 || !Array.isArray(json.data)) throw new Error("Invalid calendar response");
         state.calDays = json.data;
         state.calLoadedKey = reqKey;
         renderCalendar();
@@ -955,52 +1074,216 @@
       }
       showStatus(t.gpsLoading, "info");
       navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          fetchByCoords(pos.coords.latitude, pos.coords.longitude);
-        },
-        () => {
-          showStatus(t.gpsDenied, "error");
-        },
+        (pos) => fetchByCoords(pos.coords.latitude, pos.coords.longitude),
+        () => showStatus(t.gpsDenied, "error"),
         { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
       );
     }
 
     // =========================================================================
-    // ЧАСТЬ 4: КИБЛА, ЧАСОВОЙ ПОЯС И ТАЙМЕР
+    // ЧАСТЬ 4: ПРОФЕССИОНАЛЬНЫЙ КОМПАС КИБЛЫ (Живой датчик + расстояние + подсказка)
     // =========================================================================
+    function buildCompassTicks() {
+      const layer = document.getElementById("compass-ticks-layer");
+      if (!layer || layer.children.length > 0) return;
+      const svgNS = "http://www.w3.org/2000/svg";
+      for (let deg = 0; deg < 360; deg += 5) {
+        const isMajor = deg % 30 === 0;
+        const isMid = deg % 15 === 0;
+        const rOuter = 122;
+        const rInner = isMajor ? 108 : isMid ? 113 : 117;
+        const rad = ((deg - 90) * Math.PI) / 180;
+        const line = document.createElementNS(svgNS, "line");
+        line.setAttribute("x1", (150 + rOuter * Math.cos(rad)).toFixed(1));
+        line.setAttribute("y1", (150 + rOuter * Math.sin(rad)).toFixed(1));
+        line.setAttribute("x2", (150 + rInner * Math.cos(rad)).toFixed(1));
+        line.setAttribute("y2", (150 + rInner * Math.sin(rad)).toFixed(1));
+        line.setAttribute("stroke", deg === 0 ? "#dc2626" : "var(--compass-tick)");
+        line.setAttribute("stroke-width", isMajor ? "2" : "1");
+        layer.appendChild(line);
+      }
+    }
+
     function calculateQiblaBearing(lat, lng) {
       const toRad = (deg) => (deg * Math.PI) / 180;
       const toDeg = (rad) => (rad * 180) / Math.PI;
       const phi1 = toRad(lat);
       const phi2 = toRad(KAABA_LAT);
       const deltaLambda = toRad(KAABA_LNG - lng);
-
       const y = Math.sin(deltaLambda);
       const x = Math.cos(phi1) * Math.tan(phi2) - Math.sin(phi1) * Math.cos(deltaLambda);
       return (toDeg(Math.atan2(y, x)) + 360) % 360;
     }
 
-    function renderQibla() {
-      const t = TRANSLATIONS[state.lang];
-      const bearing = calculateQiblaBearing(state.lat, state.lng);
-      const idx = Math.round(bearing / 45) % 8;
-
-      document.getElementById("qibla-title").textContent = t.qiblaTitle;
-      document.getElementById("qibla-hint").textContent = t.qiblaHint;
-      document.getElementById("qibla-angle").textContent = `${bearing.toFixed(1)}°`;
-      document.getElementById("qibla-dir").textContent = t.cardinals[idx];
-
-      const latStr = `${Math.abs(state.lat).toFixed(2)}° ${state.lat >= 0 ? "N" : "S"}`;
-      const lngStr = `${Math.abs(state.lng).toFixed(2)}° ${state.lng >= 0 ? "E" : "W"}`;
-      document.getElementById("qibla-coords").textContent = `${latStr}, ${lngStr}`;
-
-      document.getElementById("compass-n").textContent = t.compass[0];
-      document.getElementById("compass-e").textContent = t.compass[1];
-      document.getElementById("compass-s").textContent = t.compass[2];
-      document.getElementById("compass-w").textContent = t.compass[3];
-      document.getElementById("qibla-arrow-group").style.transform = `rotate(${bearing}deg)`;
+    function calculateDistanceKm(lat1, lng1, lat2, lng2) {
+      const R = 6371;
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLng = toRad(lng2 - lng1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+      return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
     }
 
+    function formatKm(km) {
+      return String(km).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    }
+
+    function normalizeHeading(deg) {
+      return ((deg % 360) + 360) % 360;
+    }
+
+    function updateQiblaVisuals() {
+      const t = TRANSLATIONS[state.lang];
+      const bearing = calculateQiblaBearing(state.lat, state.lng);
+      const distKm = calculateDistanceKm(state.lat, state.lng, KAABA_LAT, KAABA_LNG);
+      const dirIdx = Math.round(bearing / 45) % 8;
+
+      // Мини-карточка на экране "Сегодня"
+      document.getElementById("mini-qibla-title").textContent = t.miniQiblaTitle;
+      document.getElementById("mini-qibla-angle").textContent = `${bearing.toFixed(1)}°`;
+      document.getElementById("mini-qibla-dir").textContent = t.cardinals[dirIdx];
+      document.getElementById("mini-qibla-dist").textContent = `~${formatKm(distKm)} ${t.kmToKaaba}`;
+      document.getElementById("open-qibla-btn").textContent = t.openQiblaBtn;
+      document.getElementById("mini-qibla-arrow").style.transform = `rotate(${bearing}deg)`;
+
+      // Большая вкладка "Кибла"
+      const latStr = `${Math.abs(state.lat).toFixed(2)}° ${state.lat >= 0 ? "N" : "S"}`;
+      const lngStr = `${Math.abs(state.lng).toFixed(2)}° ${state.lng >= 0 ? "E" : "W"}`;
+      const cityLabel = state.isGpsMode
+        ? `${t.gpsCityName} (${latStr}, ${lngStr})`
+        : `${formatCityName(state.city, state.country)} · ${latStr}, ${lngStr}`;
+
+      document.getElementById("qibla-page-title").textContent = t.qiblaPageTitle;
+      document.getElementById("qibla-city-subtitle").textContent = cityLabel;
+      document.getElementById("big-compass-n").textContent = t.compass[0];
+      document.getElementById("big-compass-e").textContent = t.compass[1];
+      document.getElementById("big-compass-s").textContent = t.compass[2];
+      document.getElementById("big-compass-w").textContent = t.compass[3];
+
+      document.getElementById("stat-heading-label").textContent = t.statHeadingLabel;
+      document.getElementById("stat-qibla-label").textContent = t.statQiblaLabel;
+      document.getElementById("stat-dist-label").textContent = t.statDistLabel;
+      document.getElementById("stat-qibla-value").textContent = `${bearing.toFixed(1)}°`;
+      document.getElementById("stat-dist-value").textContent = `${formatKm(distKm)} km`;
+      document.getElementById("manual-slider-label").textContent = t.manualSliderLabel;
+      document.getElementById("qibla-howto-text").textContent = t.qiblaHowto;
+
+      const heading = normalizeHeading(state.liveHeading);
+      const headingCard = t.cardinals[Math.round(heading / 45) % 8];
+      document.getElementById("stat-heading-value").textContent = `${Math.round(heading)}° ${headingCard}`;
+      document.getElementById("manual-slider-val").textContent = `${Math.round(heading)}° (${headingCard})`;
+      document.getElementById("dial-center-angle").textContent = `${Math.round(bearing)}°`;
+
+      // Вращение диска и маркера Каабы
+      document.getElementById("qibla-dial-rotator").style.transform = `rotate(${-heading}deg)`;
+      document.getElementById("qibla-kaaba-marker").style.transform = `rotate(${bearing}deg)`;
+
+      // Расчет поворота (вправо/влево) до Киблы
+      const delta = ((bearing - heading + 540) % 360) - 180;
+      const absDelta = Math.round(Math.abs(delta));
+      const isAligned = Math.abs(delta) <= 5;
+
+      const guidanceBox = document.getElementById("qibla-guidance-box");
+      const guidanceText = document.getElementById("qibla-guidance-text");
+      const glow = document.getElementById("compass-aligned-glow");
+      const mainCard = document.getElementById("qibla-main-card");
+      const pointer = document.getElementById("phone-top-pointer");
+
+      if (!state.liveCompassActive && !state.hasSensorReading && heading === 0) {
+        guidanceText.textContent = t.guidanceIdle;
+        guidanceBox.className = "rounded-2xl px-4 py-3 text-center mb-5 border surface-subtle";
+        guidanceText.className = "text-sm sm:text-base font-bold brand-text";
+        glow.setAttribute("opacity", "0");
+        mainCard.classList.remove("compass-aligned-card");
+        pointer.style.borderTopColor = "#d4af37";
+      } else if (isAligned) {
+        guidanceText.textContent = t.guidanceAligned;
+        guidanceBox.className = "rounded-2xl px-4 py-3 text-center mb-5 border border-emerald-400 bg-emerald-500/15";
+        guidanceText.className = "text-sm sm:text-base font-extrabold text-emerald-700 dark:text-emerald-300";
+        glow.setAttribute("opacity", "1");
+        mainCard.classList.add("compass-aligned-card");
+        pointer.style.borderTopColor = "#10b981";
+        if (!state.wasAligned && state.liveCompassActive && navigator.vibrate) {
+          try { navigator.vibrate(45); } catch (e) {}
+        }
+        state.wasAligned = true;
+      } else {
+        state.wasAligned = false;
+        guidanceText.textContent = delta > 0 ? t.guidanceRight(absDelta) : t.guidanceLeft(absDelta);
+        guidanceBox.className = "rounded-2xl px-4 py-3 text-center mb-5 border border-amber-300/60 bg-amber-500/10";
+        guidanceText.className = "text-sm sm:text-base font-bold brand-text";
+        glow.setAttribute("opacity", "0");
+        mainCard.classList.remove("compass-aligned-card");
+        pointer.style.borderTopColor = "#d4af37";
+      }
+
+      document.getElementById("live-compass-btn-label").textContent = state.liveCompassActive
+        ? t.liveCompassActive
+        : t.liveCompassOn;
+    }
+
+    function handleDeviceOrientation(event) {
+      let heading = null;
+      if (typeof event.webkitCompassHeading === "number" && !Number.isNaN(event.webkitCompassHeading)) {
+        heading = event.webkitCompassHeading;
+      } else if (typeof event.alpha === "number" && !Number.isNaN(event.alpha)) {
+        heading = (360 - event.alpha) % 360;
+      }
+      if (heading === null) return;
+      state.hasSensorReading = true;
+      state.liveHeading = normalizeHeading(heading);
+      document.getElementById("manual-heading-slider").value = String(Math.round(state.liveHeading));
+      document.getElementById("qibla-sensor-status").textContent = "";
+      updateQiblaVisuals();
+    }
+
+    async function enableLiveCompass() {
+      const t = TRANSLATIONS[state.lang];
+      const statusEl = document.getElementById("qibla-sensor-status");
+
+      if (typeof window.DeviceOrientationEvent === "undefined") {
+        statusEl.textContent = t.sensorUnsupported;
+        return;
+      }
+
+      try {
+        if (typeof DeviceOrientationEvent.requestPermission === "function") {
+          const perm = await DeviceOrientationEvent.requestPermission();
+          if (perm !== "granted") {
+            statusEl.textContent = t.sensorDenied;
+            return;
+          }
+        }
+      } catch (e) {
+        statusEl.textContent = t.sensorDenied;
+        return;
+      }
+
+      if (state.orientationListener) {
+        window.removeEventListener("deviceorientationabsolute", state.orientationListener, true);
+        window.removeEventListener("deviceorientation", state.orientationListener, true);
+      }
+
+      state.orientationListener = handleDeviceOrientation;
+      state.liveCompassActive = true;
+      state.hasSensorReading = false;
+      statusEl.textContent = t.sensorWaiting;
+
+      window.addEventListener("deviceorientationabsolute", state.orientationListener, true);
+      window.addEventListener("deviceorientation", state.orientationListener, true);
+      updateQiblaVisuals();
+
+      // Если через 2.5 секунды датчик не прислал ни одного угла (например, на ПК) — подсказываем про ползунок
+      setTimeout(() => {
+        if (state.liveCompassActive && !state.hasSensorReading) {
+          statusEl.textContent = t.sensorUnsupported;
+        }
+      }, 2500);
+    }
+
+    // =========================================================================
+    // ЧАСТЬ 5: ЧАСОВОЙ ПОЯС, ПРОГРЕСС-БАР И КОРРЕКТНЫЕ ДАТЫ
+    // =========================================================================
     function getDatePartsInTimezone(tz) {
       const now = new Date();
       try {
@@ -1014,7 +1297,6 @@
           second: "2-digit",
           hour12: false
         }).formatToParts(now);
-
         const getPart = (type) => {
           const found = parts.find((p) => p.type === type);
           return found ? Number(found.value) : 0;
@@ -1026,9 +1308,7 @@
           year: getPart("year"),
           month: getPart("month"),
           day: getPart("day"),
-          h,
-          m,
-          s,
+          h, m, s,
           totalSecs: h * 3600 + m * 60 + s
         };
       } catch (e) {
@@ -1039,15 +1319,20 @@
           year: now.getFullYear(),
           month: now.getMonth() + 1,
           day: now.getDate(),
-          h,
-          m,
-          s,
+          h, m, s,
           totalSecs: h * 3600 + m * 60 + s
         };
       }
     }
 
-    function formatDateInTimezone(locale, tz) {
+    function formatDateInTimezone(lang, locale, tz) {
+      if (lang === "uz") {
+        const p = getDatePartsInTimezone(tz);
+        const dt = new Date(Date.UTC(p.year, p.month - 1, p.day));
+        const weekday = UZ_WEEKDAYS[dt.getUTCDay()];
+        const month = UZ_MONTHS[p.month - 1] || "";
+        return `${weekday}, ${p.day}-${month} ${p.year}`;
+      }
       try {
         return new Intl.DateTimeFormat(locale, {
           timeZone: tz,
@@ -1066,20 +1351,41 @@
       }
     }
 
+    function formatMonthLabel(lang, locale, year, month) {
+      if (lang === "uz") {
+        return `${UZ_MONTHS_CAP[month - 1] || ""} ${year}`;
+      }
+      const d = new Date(year, month - 1, 1);
+      const name = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(d);
+      return name.charAt(0).toUpperCase() + name.slice(1);
+    }
+
+    function timeToSecs(str) {
+      const [hh, mm] = String(str).split(":").map(Number);
+      return hh * 3600 + mm * 60;
+    }
+
     function getNextPrayer(timings, tz) {
       const { totalSecs: nowSecs } = getDatePartsInTimezone(tz);
       const fardKeys = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"];
 
-      for (const key of fardKeys) {
-        const [hh, mm] = timings[key].split(":").map(Number);
-        const targetSecs = hh * 3600 + mm * 60;
+      for (let i = 0; i < fardKeys.length; i++) {
+        const key = fardKeys[i];
+        const targetSecs = timeToSecs(timings[key]);
         if (targetSecs > nowSecs) {
-          return { key, time: timings[key], diffSecs: targetSecs - nowSecs, isTomorrow: false };
+          const prevSecs = i === 0
+            ? timeToSecs(timings.Isha) - 24 * 3600
+            : timeToSecs(timings[fardKeys[i - 1]]);
+          const span = Math.max(1, targetSecs - prevSecs);
+          const pct = Math.min(100, Math.max(0, ((nowSecs - prevSecs) / span) * 100));
+          return { key, time: timings[key], diffSecs: targetSecs - nowSecs, isTomorrow: false, pct };
         }
       }
-      const [hh, mm] = timings.Fajr.split(":").map(Number);
-      const targetSecs = hh * 3600 + mm * 60 + 24 * 3600;
-      return { key: "Fajr", time: timings.Fajr, diffSecs: targetSecs - nowSecs, isTomorrow: true };
+      const ishaSecs = timeToSecs(timings.Isha);
+      const nextFajrSecs = timeToSecs(timings.Fajr) + 24 * 3600;
+      const span = Math.max(1, nextFajrSecs - ishaSecs);
+      const pct = Math.min(100, Math.max(0, ((nowSecs - ishaSecs) / span) * 100));
+      return { key: "Fajr", time: timings.Fajr, diffSecs: nextFajrSecs - nowSecs, isTomorrow: true, pct };
     }
 
     function formatCountdown(totalSecs) {
@@ -1098,9 +1404,8 @@
 
     function updateNextPrayerUI() {
       const localNow = getDatePartsInTimezone(state.timezone);
-      const hhStr = String(localNow.h).padStart(2, "0");
-      const mmStr = String(localNow.m).padStart(2, "0");
-      document.getElementById("local-time-value").textContent = `${hhStr}:${mmStr}`;
+      document.getElementById("local-time-value").textContent =
+        `${String(localNow.h).padStart(2, "0")}:${String(localNow.m).padStart(2, "0")}`;
       document.getElementById("tz-badge").textContent = state.timezone;
 
       if (!state.timings) return;
@@ -1110,8 +1415,8 @@
       document.getElementById("next-prayer-name").textContent = t.prayers[next.key];
       document.getElementById("next-prayer-time").textContent = next.isTomorrow ? `${next.time} ${t.tomorrowSuffix}` : next.time;
       document.getElementById("countdown-value").textContent = formatCountdown(next.diffSecs);
+      document.getElementById("prayer-progress-bar").style.width = `${next.pct.toFixed(1)}%`;
 
-      // Если включен сигнал и наступило ровно время намаза
       if (state.soundEnabled && next.diffSecs <= 1 && !next.isTomorrow) {
         const alertId = `${localNow.year}-${localNow.month}-${localNow.day}-${next.key}`;
         if (state.lastAlertKey !== alertId) {
@@ -1126,21 +1431,22 @@
     }
 
     // =========================================================================
-    // ЧАСТЬ 5: ОТРИСОВКА ВКЛАДОК И ИНТЕРФЕЙСА
+    // ЧАСТЬ 6: НАВИГАЦИЯ И ОТРИСОВКА ИНТЕРФЕЙСА
     // =========================================================================
     function switchTab(tabName) {
       state.activeTab = tabName;
       document.getElementById("view-today").classList.toggle("hidden", tabName !== "today");
+      document.getElementById("view-qibla").classList.toggle("hidden", tabName !== "qibla");
       document.getElementById("view-calendar").classList.toggle("hidden", tabName !== "calendar");
       document.getElementById("view-settings").classList.toggle("hidden", tabName !== "settings");
 
-      document.querySelectorAll(".tab-btn").forEach((btn) => {
+      document.querySelectorAll(".tab-btn, .bottom-tab-btn").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.tab === tabName);
       });
 
-      if (tabName === "calendar") {
-        fetchMonthlyCalendar();
-      }
+      if (tabName === "calendar") fetchMonthlyCalendar();
+      if (tabName === "qibla") updateQiblaVisuals();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function formatCityName(city, country) {
@@ -1159,10 +1465,7 @@
         ? `${t.gpsCityName} (${state.lat.toFixed(2)}, ${state.lng.toFixed(2)})`
         : formatCityName(state.city, state.country);
 
-      const monthDate = new Date(state.calYear, state.calMonth - 1, 1);
-      const monthName = new Intl.DateTimeFormat(t.locale, { month: "long", year: "numeric" }).format(monthDate);
-      document.getElementById("cal-month-label").textContent = monthName.charAt(0).toUpperCase() + monthName.slice(1);
-
+      document.getElementById("cal-month-label").textContent = formatMonthLabel(state.lang, t.locale, state.calYear, state.calMonth);
       document.getElementById("th-day").textContent = t.thDay;
       document.getElementById("th-fajr").textContent = t.prayersShort.Fajr;
       document.getElementById("th-sunrise").textContent = t.prayersShort.Sunrise;
@@ -1189,10 +1492,9 @@
 
         const dayTd = document.createElement("td");
         dayTd.className = "py-2.5 px-3 whitespace-nowrap";
-        dayTd.innerHTML = "";
-        const dayStrong = document.createElement("span");
-        dayStrong.textContent = String(dayNum);
-        dayTd.appendChild(dayStrong);
+        const daySpan = document.createElement("span");
+        daySpan.textContent = String(dayNum);
+        dayTd.appendChild(daySpan);
         if (h && h.day) {
           const hijriSub = document.createElement("span");
           hijriSub.className = "ml-1.5 text-[10px] muted-text font-normal";
@@ -1207,7 +1509,6 @@
           td.textContent = cleanTime(item.timings && item.timings[key]);
           tr.appendChild(td);
         });
-
         tbody.appendChild(tr);
       });
 
@@ -1246,9 +1547,7 @@
         const isActive = favKey(fav.city, fav.country) === activeKey;
         const chip = document.createElement("div");
         chip.className = "inline-flex items-center rounded-full border text-xs font-semibold transition " +
-          (isActive
-            ? "bg-[#0d3b2e] text-white border-[#0d3b2e] shadow-sm"
-            : "surface-card hover:opacity-90");
+          (isActive ? "bg-[#0d3b2e] text-white border-[#0d3b2e] shadow-sm" : "surface-card hover:opacity-90");
 
         const openBtn = document.createElement("button");
         openBtn.type = "button";
@@ -1257,9 +1556,7 @@
           (c) => c.id.toLowerCase() === fav.city.toLowerCase() && fav.country.toLowerCase() === "uzbekistan"
         );
         openBtn.textContent = found ? found[state.lang] : fav.city;
-        openBtn.addEventListener("click", () => {
-          fetchPrayerTimes(fav.city, fav.country);
-        });
+        openBtn.addEventListener("click", () => fetchPrayerTimes(fav.city, fav.country));
 
         const delBtn = document.createElement("button");
         delBtn.type = "button";
@@ -1321,13 +1618,9 @@
       const el = document.getElementById("status-banner");
       el.textContent = message;
       el.classList.remove("hidden", "bg-amber-50", "text-amber-900", "border-amber-200", "bg-red-50", "text-red-900", "border-red-200", "bg-emerald-50", "text-emerald-900", "border-emerald-200");
-      if (type === "warn") {
-        el.classList.add("bg-amber-50", "text-amber-900", "border-amber-200");
-      } else if (type === "error") {
-        el.classList.add("bg-red-50", "text-red-900", "border-red-200");
-      } else {
-        el.classList.add("bg-emerald-50", "text-emerald-900", "border-emerald-200");
-      }
+      if (type === "warn") el.classList.add("bg-amber-50", "text-amber-900", "border-amber-200");
+      else if (type === "error") el.classList.add("bg-red-50", "text-red-900", "border-red-200");
+      else el.classList.add("bg-emerald-50", "text-emerald-900", "border-emerald-200");
     }
 
     function hideStatus() {
@@ -1341,8 +1634,13 @@
 
       document.getElementById("app-title").textContent = t.appTitle;
       document.getElementById("tab-today-btn").textContent = t.tabToday;
+      document.getElementById("tab-qibla-btn").textContent = t.tabQibla;
       document.getElementById("tab-calendar-btn").textContent = t.tabCalendar;
       document.getElementById("tab-settings-btn").textContent = t.tabSettings;
+      document.getElementById("mob-tab-today").textContent = t.tabToday;
+      document.getElementById("mob-tab-qibla").textContent = t.tabQibla;
+      document.getElementById("mob-tab-calendar").textContent = t.tabCalendar;
+      document.getElementById("mob-tab-settings").textContent = t.tabSettings;
 
       document.getElementById("local-time-label").textContent = t.localTimeLabel;
       document.getElementById("next-label").textContent = t.nextLabel;
@@ -1376,13 +1674,13 @@
 
       document.getElementById("date-display").textContent = state.isFallback && state.gregorian
         ? state.gregorian
-        : formatDateInTimezone(t.locale, state.timezone);
+        : formatDateInTimezone(state.lang, t.locale, state.timezone);
       document.getElementById("hijri-display").textContent = state.hijri;
 
       document.querySelectorAll(".lang-btn").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.lang === state.lang);
       });
-      document.querySelectorAll(".tab-btn").forEach((btn) => {
+      document.querySelectorAll(".tab-btn, .bottom-tab-btn").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.tab === state.activeTab);
       });
 
@@ -1390,13 +1688,10 @@
       populateMethodSelect();
       populateSchoolSelect();
       renderFavorites();
-      renderQibla();
+      updateQiblaVisuals();
 
-      if (state.calDays.length > 0) {
-        renderCalendar();
-      } else {
-        document.getElementById("cal-title").textContent = t.calTitle;
-      }
+      if (state.calDays.length > 0) renderCalendar();
+      else document.getElementById("cal-title").textContent = t.calTitle;
 
       const list = document.getElementById("prayer-list");
       list.innerHTML = "";
@@ -1412,11 +1707,7 @@
 
           const dot = document.createElement("span");
           dot.className = "w-2.5 h-2.5 rounded-full shrink-0";
-          dot.style.background = key === "Sunrise"
-            ? "#f59e0b"
-            : key === next.key
-              ? "#d4af37"
-              : "var(--accent-dot)";
+          dot.style.background = key === "Sunrise" ? "#f59e0b" : key === next.key ? "#d4af37" : "var(--accent-dot)";
 
           const label = document.createElement("span");
           label.className = "text-sm sm:text-base font-semibold truncate";
@@ -1435,15 +1726,12 @@
         });
       }
 
-      if (state.isFallback) {
-        showStatus(t.fallbackStatus, "warn");
-      }
-
+      if (state.isFallback) showStatus(t.fallbackStatus, "warn");
       startCountdownLoop();
     }
 
     // =========================================================================
-    // ЧАСТЬ 6: ОБРАБОТЧИКИ СОБЫТИЙ
+    // ЧАСТЬ 7: ОБРАБОТЧИКИ СОБЫТИЙ
     // =========================================================================
     document.querySelectorAll(".lang-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -1453,10 +1741,18 @@
       });
     });
 
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        switchTab(btn.dataset.tab);
-      });
+    document.querySelectorAll(".tab-btn, .bottom-tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById("open-qibla-btn").addEventListener("click", () => switchTab("qibla"));
+
+    document.getElementById("live-compass-btn").addEventListener("click", () => enableLiveCompass());
+
+    document.getElementById("manual-heading-slider").addEventListener("input", (e) => {
+      state.liveHeading = Number(e.target.value);
+      state.hasSensorReading = true;
+      updateQiblaVisuals();
     });
 
     document.querySelectorAll(".theme-btn").forEach((btn) => {
@@ -1473,25 +1769,17 @@
       renderAll();
     });
 
-    document.getElementById("sound-test-btn").addEventListener("click", () => {
-      playSoftChime();
-    });
+    document.getElementById("sound-test-btn").addEventListener("click", () => playSoftChime());
 
     document.getElementById("cal-prev-btn").addEventListener("click", () => {
       state.calMonth -= 1;
-      if (state.calMonth < 1) {
-        state.calMonth = 12;
-        state.calYear -= 1;
-      }
+      if (state.calMonth < 1) { state.calMonth = 12; state.calYear -= 1; }
       fetchMonthlyCalendar();
     });
 
     document.getElementById("cal-next-btn").addEventListener("click", () => {
       state.calMonth += 1;
-      if (state.calMonth > 12) {
-        state.calMonth = 1;
-        state.calYear += 1;
-      }
+      if (state.calMonth > 12) { state.calMonth = 1; state.calYear += 1; }
       fetchMonthlyCalendar();
     });
 
@@ -1499,11 +1787,8 @@
       if (state.isGpsMode) return;
       const target = favKey(state.city, state.country);
       const existingIdx = state.favorites.findIndex((f) => favKey(f.city, f.country) === target);
-      if (existingIdx >= 0) {
-        state.favorites.splice(existingIdx, 1);
-      } else {
-        state.favorites.push({ city: state.city, country: state.country });
-      }
+      if (existingIdx >= 0) state.favorites.splice(existingIdx, 1);
+      else state.favorites.push({ city: state.city, country: state.country });
       saveFavorites();
       renderFavorites();
     });
@@ -1515,26 +1800,18 @@
     document.getElementById("method-select").addEventListener("change", (e) => {
       state.method = e.target.value;
       saveValue("namaz_method", state.method);
-      if (state.isGpsMode) {
-        fetchByCoords(state.lat, state.lng);
-      } else {
-        fetchPrayerTimes(state.city, state.country);
-      }
+      if (state.isGpsMode) fetchByCoords(state.lat, state.lng);
+      else fetchPrayerTimes(state.city, state.country);
     });
 
     document.getElementById("school-select").addEventListener("change", (e) => {
       state.school = e.target.value;
       saveValue("namaz_school", state.school);
-      if (state.isGpsMode) {
-        fetchByCoords(state.lat, state.lng);
-      } else {
-        fetchPrayerTimes(state.city, state.country);
-      }
+      if (state.isGpsMode) fetchByCoords(state.lat, state.lng);
+      else fetchPrayerTimes(state.city, state.country);
     });
 
-    document.getElementById("gps-btn").addEventListener("click", () => {
-      requestGpsLocation();
-    });
+    document.getElementById("gps-btn").addEventListener("click", () => requestGpsLocation());
 
     document.getElementById("world-search-form").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -1544,11 +1821,12 @@
       fetchPrayerTimes(cityInput, countryInput);
     });
 
-    // Запуск при открытии страницы
+    // Запуск приложения
+    buildCompassTicks();
     applyTheme();
     renderAll();
     fetchPrayerTimes(state.city, state.country);
-    // Регистрация Service Worker для офлайн-доступа (PWA)
+    // Регистрация Service Worker (v2) для офлайн-доступа (PWA)
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
