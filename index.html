@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg-page: #f3f7f5;
@@ -144,6 +144,36 @@
       border-color: #10b981 !important;
       box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18), 0 12px 30px rgba(16, 185, 129, 0.16) !important;
     }
+    .arabic-dua {
+      font-family: 'Amiri', Georgia, serif;
+      line-height: 2.0;
+    }
+    .ramadan-card {
+      background: linear-gradient(145deg, rgba(13, 59, 46, 0.05) 0%, rgba(212, 175, 55, 0.08) 100%);
+      border-color: rgba(212, 175, 55, 0.45);
+    }
+    html.dark .ramadan-card {
+      background: linear-gradient(145deg, #10241e 0%, #192f25 65%, #232a1d 100%);
+      border-color: rgba(212, 175, 55, 0.35);
+    }
+    .ramadan-mode-btn { color: var(--text-muted); }
+    .ramadan-mode-btn.active {
+      background: #0d3b2e;
+      color: #ffffff;
+    }
+    html.dark .ramadan-mode-btn.active {
+      background: #d4af37;
+      color: #0c1714;
+    }
+    .cal-mode-btn { color: var(--text-muted); }
+    .cal-mode-btn.active {
+      background: #0d3b2e;
+      color: #ffffff;
+    }
+    html.dark .cal-mode-btn.active {
+      background: #d4af37;
+      color: #0c1714;
+    }
     #mini-qibla-arrow {
       transform-origin: 36px 36px;
       transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
@@ -171,7 +201,7 @@
           <h1 id="app-title" class="text-lg sm:text-xl font-bold tracking-tight brand-text truncate leading-tight">
             Время Намаза
           </h1>
-          <p class="text-[11px] muted-text leading-tight">v2.0</p>
+          <p class="text-[11px] muted-text leading-tight">v3.0</p>
         </div>
       </div>
 
@@ -246,6 +276,81 @@
             <div id="prayer-progress-bar" class="h-full rounded-full bg-[#e5c158] transition-all duration-1000" style="width: 0%"></div>
           </div>
         </div>
+      </section>
+
+      <!-- Режим Рамадана: Сухур (Имсак/Фаджр), Ифтар (Магриб) и Дуа -->
+      <section id="ramadan-section" class="hidden ramadan-card rounded-3xl p-5 border shadow-sm mb-5 space-y-4">
+        <div class="flex items-start justify-between gap-3 flex-wrap">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-[#0d3b2e] text-[#f5dc82] flex items-center justify-center shrink-0 border border-amber-300/30">
+              <svg class="w-4.5 h-4.5" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12.3 2a10 10 0 1 0 9.4 13.4 8 8 0 1 1-9.4-13.4Z"/>
+              </svg>
+            </div>
+            <div>
+              <h3 id="ramadan-title" class="text-sm sm:text-base font-extrabold brand-text leading-tight">Режим Рамадана</h3>
+              <p id="ramadan-status-text" class="text-xs muted-text mt-0.5">—</p>
+            </div>
+          </div>
+
+          <span id="ramadan-duration-badge" class="inline-flex items-center rounded-full px-3 py-1 text-[11px] font-bold bg-amber-500/15 text-amber-800 dark:text-[#f5dc82] border border-amber-400/30 tabular-nums whitespace-nowrap">
+            —
+          </span>
+        </div>
+
+        <!-- Две плитки: Сухур и Ифтар -->
+        <div class="grid grid-cols-2 gap-3">
+          <div id="suhur-tile" class="surface-card rounded-2xl p-3.5 border transition-all">
+            <p id="suhur-label" class="text-[11px] font-bold uppercase tracking-wider muted-text">Сухур (окончание)</p>
+            <p id="suhur-fajr-time" class="text-2xl sm:text-3xl font-extrabold brand-text tabular-nums mt-1">--:--</p>
+            <p id="suhur-imsak-sub" class="text-[11px] muted-text mt-1 tabular-nums">Имсак: --:--</p>
+          </div>
+
+          <div id="iftar-tile" class="surface-card rounded-2xl p-3.5 border transition-all">
+            <p id="iftar-label" class="text-[11px] font-bold uppercase tracking-wider muted-text">Ифтар (Магриб)</p>
+            <p id="iftar-maghrib-time" class="text-2xl sm:text-3xl font-extrabold brand-text tabular-nums mt-1">--:--</p>
+            <p id="iftar-sub" class="text-[11px] muted-text mt-1">Разговение</p>
+          </div>
+        </div>
+
+        <!-- Живой таймер и прогресс-бар поста -->
+        <div class="surface-card rounded-2xl p-3.5 border">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span id="ramadan-cd-label" class="text-xs font-semibold muted-text">До Ифтара</span>
+            <span id="ramadan-cd-value" class="text-lg sm:text-xl font-extrabold brand-text tabular-nums">--:--:--</span>
+          </div>
+          <div class="w-full h-2 rounded-full overflow-hidden" style="background: var(--border-soft);">
+            <div id="ramadan-progress-bar" class="h-full rounded-full bg-gradient-to-r from-[#155c47] to-[#d4af37] transition-all duration-1000" style="width: 0%"></div>
+          </div>
+          <div class="flex items-center justify-between text-[10px] muted-text mt-1.5 tabular-nums">
+            <span id="ramadan-bar-start">Фаджр</span>
+            <span id="ramadan-bar-pct">0%</span>
+            <span id="ramadan-bar-end">Магриб</span>
+          </div>
+        </div>
+
+        <!-- Аккуратные раскрывающиеся дуа на Сухур и Ифтар -->
+        <details class="surface-card rounded-2xl border overflow-hidden">
+          <summary id="ramadan-duas-summary" class="px-4 py-3 text-xs sm:text-sm font-semibold brand-text cursor-pointer select-none flex items-center justify-between list-none">
+            <span id="ramadan-duas-label">Дуа на Сухур и Ифтар</span>
+            <span class="muted-text text-xs">▾</span>
+          </summary>
+          <div class="px-4 pb-4 pt-3 border-t space-y-4" style="border-color: var(--border-soft);">
+            <div>
+              <p id="dua-suhur-title" class="text-xs font-bold uppercase tracking-wider brand-text mb-1">Намерение на Сухур (Ният)</p>
+              <p class="arabic-dua text-lg sm:text-xl text-right brand-text" dir="rtl">نَوَيْتُ أَنْ أَصُومَ صَوْمَ شَهْرِ رَمَضَانَ مِنَ الْفَجْرِ إِلَى الْمَغْرِبِ، خَالِصًا لِلَّهِ تَعَالَى، اللَّهُ أَكْبَرُ</p>
+              <p id="dua-suhur-translit" class="text-xs italic muted-text mt-1.5"></p>
+              <p id="dua-suhur-mean" class="text-xs mt-1"></p>
+            </div>
+
+            <div class="border-t pt-3.5" style="border-color: var(--border-soft);">
+              <p id="dua-iftar-title" class="text-xs font-bold uppercase tracking-wider brand-text mb-1">Дуа на Ифтар (разговение)</p>
+              <p class="arabic-dua text-lg sm:text-xl text-right brand-text" dir="rtl">اللَّهُمَّ لَكَ صُمْتُ وَبِكَ آمَنْتُ وَعَلَيْكَ تَوَكَّلْتُ وَعَلَى رِزْقِكَ أَفْطَرْتُ</p>
+              <p id="dua-iftar-translit" class="text-xs italic muted-text mt-1.5"></p>
+              <p id="dua-iftar-mean" class="text-xs mt-1"></p>
+            </div>
+          </div>
+        </details>
       </section>
 
       <!-- Избранные города (показывается, когда сохранено 2+ города) -->
@@ -421,20 +526,19 @@
           </div>
         </div>
 
+        <div class="px-4 py-2.5 border-b flex items-center justify-between gap-2 flex-wrap" style="border-color: var(--border-soft);">
+          <div class="inline-flex surface-subtle p-1 rounded-xl border w-full sm:w-auto" role="group" aria-label="Calendar view mode">
+            <button type="button" data-calmode="prayer" id="cal-mode-prayer" class="cal-mode-btn flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">Намаз</button>
+            <button type="button" data-calmode="ramadan" id="cal-mode-ramadan" class="cal-mode-btn flex-1 sm:flex-none px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer">Сухур и Ифтар</button>
+          </div>
+        </div>
+
         <div id="cal-message" class="hidden px-4 py-6 text-center text-sm muted-text"></div>
 
         <div id="cal-table-wrap" class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
-              <tr class="surface-subtle border-b" style="border-color: var(--border-soft);">
-                <th id="th-day" class="py-2.5 px-3 font-semibold muted-text whitespace-nowrap">День</th>
-                <th id="th-fajr" class="py-2.5 px-2 font-semibold muted-text whitespace-nowrap">Фаджр</th>
-                <th id="th-sunrise" class="py-2.5 px-2 font-semibold muted-text whitespace-nowrap">Восход</th>
-                <th id="th-dhuhr" class="py-2.5 px-2 font-semibold muted-text whitespace-nowrap">Зухр</th>
-                <th id="th-asr" class="py-2.5 px-2 font-semibold muted-text whitespace-nowrap">Аср</th>
-                <th id="th-maghrib" class="py-2.5 px-2 font-semibold muted-text whitespace-nowrap">Магриб</th>
-                <th id="th-isha" class="py-2.5 px-2 font-semibold muted-text whitespace-nowrap">Иша</th>
-              </tr>
+              <tr id="cal-thead-row" class="surface-subtle border-b" style="border-color: var(--border-soft);"></tr>
             </thead>
             <tbody id="cal-tbody" class="tabular-nums"></tbody>
           </table>
@@ -495,6 +599,20 @@
         </div>
       </div>
 
+      <!-- Режим Рамадана -->
+      <div class="surface-card rounded-2xl p-5 border shadow-sm">
+        <h2 id="settings-ramadan-title" class="text-sm font-bold brand-text mb-1">Режим Рамадана (Сухур и Ифтар)</h2>
+        <p id="settings-ramadan-desc" class="text-xs muted-text mb-3.5">
+          В режиме «Авто» карточка включается сама в месяц Рамадан. Можно включить вручную в любой день для добровольного поста или проверки.
+        </p>
+
+        <div class="inline-flex surface-subtle p-1 rounded-xl border w-full sm:w-auto" role="group" aria-label="Ramadan mode">
+          <button type="button" data-ramadan="auto" id="ramadan-auto-btn" class="ramadan-mode-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">Авто</button>
+          <button type="button" data-ramadan="on" id="ramadan-on-btn" class="ramadan-mode-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">Вкл</button>
+          <button type="button" data-ramadan="off" id="ramadan-off-btn" class="ramadan-mode-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">Выкл</button>
+        </div>
+      </div>
+
       <!-- Звуковое напоминание -->
       <div class="surface-card rounded-2xl p-5 border shadow-sm">
         <div class="flex items-center justify-between gap-4">
@@ -520,8 +638,8 @@
     <footer class="mt-10 pt-5 border-t text-center text-xs muted-text space-y-1.5" style="border-color: var(--border-soft);">
       <p id="footer-text" class="font-medium">Aladhan API · 2026 Made by Alixan</p>
       <p>
-        <span id="footer-bug-label">Сообщить об ошибке:</span>
-        <a href="https://t.me/Mamadxanvv" target="_blank" rel="noopener noreferrer" class="font-semibold brand-text underline decoration-amber-400/70 underline-offset-2 hover:opacity-80 transition">@Mamadxanvv</a>
+        <span id="footer-bug-label">Сообщить об ошибке · tg:</span>
+        <span class="font-semibold brand-text select-all">@Mamadxanvv</span>
       </p>
     </footer>
   </div>
@@ -684,7 +802,37 @@
         fallbackStatus: "API ga ulanib boʻlmadi. Toshkent uchun zaxira jadval koʻrsatilmoqda (26-dekabr 2026).",
         errorCity: "Bu shahar topilmadi. Nomini ingliz tilida yozib koʻring.",
         footerText: "Aladhan API · 2026 Made by Alixan",
-        bugLabel: "Xatolik haqida xabar berish:",
+        bugLabel: "Xatolik haqida xabar berish · tg:",
+        ramadanTitle: "Ramazon rejimi",
+        ramadanStatusPre: "Saharlik tugashigacha vaqt bor",
+        ramadanStatusFast: "Roʻza davom etmoqda",
+        ramadanStatusDone: "Iftor vaqti kirdi — roʻzangiz qabul boʻlsin!",
+        ramadanDuration: (h, m) => `Roʻza: ${h} s ${m} d`,
+        suhurLabel: "Saharlik (oxiri)",
+        imsakPrefix: "Imsak:",
+        iftarLabel: "Iftorlik (Shom)",
+        iftarSub: "Ogʻiz ochish",
+        ramadanCdToSuhur: "Saharlik tugashigacha",
+        ramadanCdToIftar: "Iftorlikkacha",
+        ramadanCdNextSuhur: "Keyingi saharlikkacha",
+        ramadanBarStart: "Bomdod",
+        ramadanBarEnd: "Shom",
+        ramadanDuasLabel: "Saharlik va Iftorlik duolari",
+        duaSuhurTitle: "Saharlik (Niyat) duosi",
+        duaSuhurTranslit: "Navaytu an asuma sovma shahri ramazona minal fajri ilal magʻribi, xolisan lillahi taʼala. Allohu akbar.",
+        duaSuhurMean: "Ramazon oyining roʻzasini subhdan to kun botguncha tutmoqni niyat qildim. Xolis Alloh uchun. Alloh buyukdir.",
+        duaIftarTitle: "Iftorlik (ogʻiz ochish) duosi",
+        duaIftarTranslit: "Allohumma laka sumtu va bika amantu va aʼlayka tavakkaltu va aʼla rizqika aftartu.",
+        duaIftarMean: "Ey Alloh, Senga imon keltirib, Sen uchun roʻza tutdim, Senga tavakkal qildim va Sening rizqing bilan ogʻiz ochdim.",
+        calModePrayer: "Namoz",
+        calModeRamadan: "Saharlik va Iftor",
+        thImsak: "Imsak",
+        thFasting: "Roʻza",
+        settingsRamadanTitle: "Ramazon rejimi (Saharlik va Iftor)",
+        settingsRamadanDesc: "«Avto» rejimida karta Ramazon oyida oʻzi yoqiladi. Nafl roʻza yoki tekshirish uchun istalgan vaqt yoqishingiz mumkin.",
+        ramadanAuto: "Avto",
+        ramadanOn: "Yoqilgan",
+        ramadanOff: "Oʻchirilgan",
         tomorrowSuffix: "(ertaga)",
         prayersShort: { Fajr: "Bomdod", Sunrise: "Quyosh", Dhuhr: "Peshin", Asr: "Asr", Maghrib: "Shom", Isha: "Xufton" },
         prayers: { Fajr: "Bomdod", Sunrise: "Quyosh", Dhuhr: "Peshin", Asr: "Asr", Maghrib: "Shom", Isha: "Xufton" },
@@ -761,7 +909,37 @@
         fallbackStatus: "Не удалось подключиться к API. Показан справочный график для Ташкента (26 декабря 2026).",
         errorCity: "Город не найден. Попробуйте ввести название на английском.",
         footerText: "Aladhan API · 2026 Made by Alixan",
-        bugLabel: "Сообщить об ошибке:",
+        bugLabel: "Сообщить об ошибке · tg:",
+        ramadanTitle: "Режим Рамадана",
+        ramadanStatusPre: "Идет время Сухура",
+        ramadanStatusFast: "Пост продолжается",
+        ramadanStatusDone: "Ифтар наступил — да примет Аллах ваш пост",
+        ramadanDuration: (h, m) => `Пост: ${h} ч ${m} мин`,
+        suhurLabel: "Сухур (окончание)",
+        imsakPrefix: "Имсак:",
+        iftarLabel: "Ифтар (Магриб)",
+        iftarSub: "Разговение",
+        ramadanCdToSuhur: "До окончания Сухура",
+        ramadanCdToIftar: "До Ифтара",
+        ramadanCdNextSuhur: "До следующего Сухура",
+        ramadanBarStart: "Фаджр",
+        ramadanBarEnd: "Магриб",
+        ramadanDuasLabel: "Дуа на Сухур и Ифтар",
+        duaSuhurTitle: "Намерение на Сухур (Ният)",
+        duaSuhurTranslit: "Навайту ан асума савма шахри рамадана минал-фаджри илал-магриби, халисан лиллахи тааля. Аллаху акбар.",
+        duaSuhurMean: "Я вознамерился держать пост месяца Рамадан от рассвета до заката, искренне ради Всевышнего Аллаха. Аллах Велик.",
+        duaIftarTitle: "Дуа на Ифтар (разговение)",
+        duaIftarTranslit: "Аллахумма ляка сумту ва бика аманту ва аляйка таваккальту ва аля ризкика афтарту.",
+        duaIftarMean: "О Аллах, ради Тебя я постился, в Тебя уверовал, на Тебя уповал и Твоим уделом разговелся.",
+        calModePrayer: "Намаз",
+        calModeRamadan: "Сухур и Ифтар",
+        thImsak: "Имсак",
+        thFasting: "Пост",
+        settingsRamadanTitle: "Режим Рамадана (Сухур и Ифтар)",
+        settingsRamadanDesc: "В режиме «Авто» карточка включается сама в месяц Рамадан. Можно включить вручную в любой день для добровольного поста.",
+        ramadanAuto: "Авто",
+        ramadanOn: "Вкл",
+        ramadanOff: "Выкл",
         tomorrowSuffix: "(завтра)",
         prayersShort: { Fajr: "Фаджр", Sunrise: "Восход", Dhuhr: "Зухр", Asr: "Аср", Maghrib: "Магриб", Isha: "Иша" },
         prayers: { Fajr: "Фаджр (Бомдод)", Sunrise: "Восход", Dhuhr: "Зухр (Пешин)", Asr: "Аср", Maghrib: "Магриб (Шом)", Isha: "Иша (Хуфтон)" },
@@ -838,7 +1016,37 @@
         fallbackStatus: "Could not reach the API. Showing verified Tashkent reference times (26 Dec 2026).",
         errorCity: "City not found. Try entering the city and country in English.",
         footerText: "Aladhan API · 2026 Made by Alixan",
-        bugLabel: "Report an issue:",
+        bugLabel: "Report an issue · tg:",
+        ramadanTitle: "Ramadan Mode",
+        ramadanStatusPre: "Suhoor window is open",
+        ramadanStatusFast: "Fasting in progress",
+        ramadanStatusDone: "Iftar time — may Allah accept your fast",
+        ramadanDuration: (h, m) => `Fast: ${h}h ${m}m`,
+        suhurLabel: "Suhoor ends (Fajr)",
+        imsakPrefix: "Imsak:",
+        iftarLabel: "Iftar (Maghrib)",
+        iftarSub: "Break fast",
+        ramadanCdToSuhur: "Until Suhoor ends",
+        ramadanCdToIftar: "Until Iftar",
+        ramadanCdNextSuhur: "Until next Suhoor",
+        ramadanBarStart: "Fajr",
+        ramadanBarEnd: "Maghrib",
+        ramadanDuasLabel: "Suhoor & Iftar Duas",
+        duaSuhurTitle: "Suhoor Intention (Niyyah)",
+        duaSuhurTranslit: "Nawaytu an asuma sawma shahri ramadana minal-fajri ilal-maghribi, khalisan lillahi ta'ala. Allahu akbar.",
+        duaSuhurMean: "I intend to fast the month of Ramadan from dawn until sunset, sincerely for Allah Almighty. Allah is the Greatest.",
+        duaIftarTitle: "Iftar Dua (Breaking Fast)",
+        duaIftarTranslit: "Allahumma laka sumtu wa bika amantu wa 'alayka tawakkaltu wa 'ala rizqika aftartu.",
+        duaIftarMean: "O Allah, for You I have fasted, in You I believe, in You I put my trust, and with Your provision I break my fast.",
+        calModePrayer: "Prayers",
+        calModeRamadan: "Suhoor & Iftar",
+        thImsak: "Imsak",
+        thFasting: "Fast",
+        settingsRamadanTitle: "Ramadan Mode (Suhoor & Iftar)",
+        settingsRamadanDesc: "In Auto mode, the card appears automatically during Ramadan. Turn it On anytime for voluntary fasts or preview.",
+        ramadanAuto: "Auto",
+        ramadanOn: "On",
+        ramadanOff: "Off",
         tomorrowSuffix: "(tomorrow)",
         prayersShort: { Fajr: "Fajr", Sunrise: "Sunrise", Dhuhr: "Dhuhr", Asr: "Asr", Maghrib: "Maghrib", Isha: "Isha" },
         prayers: { Fajr: "Fajr", Sunrise: "Sunrise", Dhuhr: "Dhuhr", Asr: "Asr", Maghrib: "Maghrib", Isha: "Isha" },
@@ -873,7 +1081,7 @@
 
     const PRAYER_KEYS = ["Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"];
     const TASHKENT_FALLBACK = {
-      timings: { Fajr: "06:09", Sunrise: "07:47", Dhuhr: "12:23", Asr: "14:42", Maghrib: "17:22", Isha: "18:17" },
+      timings: { Imsak: "05:59", Fajr: "06:09", Sunrise: "07:47", Dhuhr: "12:23", Asr: "14:42", Maghrib: "17:22", Isha: "18:17" },
       hijri: "17 Rajab 1448 AH",
       gregorian: "26 Dec 2026",
       timezone: "Asia/Tashkent",
@@ -924,6 +1132,9 @@
       activeTab: "today",
       theme: loadSaved("namaz_theme", "light"),
       soundEnabled: loadSaved("namaz_sound", "0") === "1",
+      ramadanMode: loadSaved("namaz_ramadan_mode", "auto"),
+      hijriMonthNum: 0,
+      calMode: loadSaved("namaz_cal_mode", "prayer"),
       qiblaGpsAttempted: false,
       lastAlertKey: "",
       lang: loadSaved("namaz_lang", detectSystemLang()),
@@ -1003,6 +1214,7 @@
     function applyApiData(json, labelCity, labelCountry, isGps) {
       const rawTimings = json.data.timings;
       state.timings = {
+        Imsak: cleanTime(rawTimings.Imsak || rawTimings.Fajr),
         Fajr: cleanTime(rawTimings.Fajr),
         Sunrise: cleanTime(rawTimings.Sunrise),
         Dhuhr: cleanTime(rawTimings.Dhuhr),
@@ -1012,6 +1224,7 @@
       };
       const h = json.data.date && json.data.date.hijri;
       state.hijri = h ? `${h.day} ${h.month.en} ${h.year} AH` : "";
+      state.hijriMonthNum = h && h.month ? Number(h.month.number) : 0;
       state.gregorian = (json.data.date && json.data.date.readable) || "";
       const meta = json.data.meta || {};
       state.timezone = meta.timezone || "UTC";
@@ -1453,6 +1666,87 @@
       state.countdownTimer = setInterval(updateNextPrayerUI, 1000);
     }
 
+    function isRamadanActive() {
+      if (state.ramadanMode === "on") return true;
+      if (state.ramadanMode === "off") return false;
+      return state.hijriMonthNum === 9;
+    }
+
+    function formatFastDuration(fajrStr, maghribStr, t) {
+      const diffMins = Math.max(0, Math.round((timeToSecs(maghribStr) - timeToSecs(fajrStr)) / 60));
+      const h = Math.floor(diffMins / 60);
+      const m = diffMins % 60;
+      return { text: t.ramadanDuration(h, m), short: `${h}:${String(m).padStart(2, "0")}` };
+    }
+
+    function updateRamadanUI() {
+      const section = document.getElementById("ramadan-section");
+      const active = isRamadanActive() && Boolean(state.timings);
+      section.classList.toggle("hidden", !active);
+      if (!active) return;
+
+      const t = TRANSLATIONS[state.lang];
+      const fajrStr = state.timings.Fajr;
+      const imsakStr = state.timings.Imsak || fajrStr;
+      const maghribStr = state.timings.Maghrib;
+      const { totalSecs: nowSecs } = getDatePartsInTimezone(state.timezone);
+      const fajrSecs = timeToSecs(fajrStr);
+      const maghribSecs = timeToSecs(maghribStr);
+      const dur = formatFastDuration(fajrStr, maghribStr, t);
+
+      document.getElementById("ramadan-title").textContent = t.ramadanTitle;
+      document.getElementById("ramadan-duration-badge").textContent = dur.text;
+      document.getElementById("suhur-label").textContent = t.suhurLabel;
+      document.getElementById("suhur-fajr-time").textContent = fajrStr;
+      document.getElementById("suhur-imsak-sub").textContent = `${t.imsakPrefix} ${imsakStr}`;
+      document.getElementById("iftar-label").textContent = t.iftarLabel;
+      document.getElementById("iftar-maghrib-time").textContent = maghribStr;
+      document.getElementById("iftar-sub").textContent = t.iftarSub;
+      document.getElementById("ramadan-bar-start").textContent = `${t.ramadanBarStart} ${fajrStr}`;
+      document.getElementById("ramadan-bar-end").textContent = `${t.ramadanBarEnd} ${maghribStr}`;
+      document.getElementById("ramadan-duas-label").textContent = t.ramadanDuasLabel;
+      document.getElementById("dua-suhur-title").textContent = t.duaSuhurTitle;
+      document.getElementById("dua-suhur-translit").textContent = t.duaSuhurTranslit;
+      document.getElementById("dua-suhur-mean").textContent = t.duaSuhurMean;
+      document.getElementById("dua-iftar-title").textContent = t.duaIftarTitle;
+      document.getElementById("dua-iftar-translit").textContent = t.duaIftarTranslit;
+      document.getElementById("dua-iftar-mean").textContent = t.duaIftarMean;
+
+      const suhurTile = document.getElementById("suhur-tile");
+      const iftarTile = document.getElementById("iftar-tile");
+      const statusEl = document.getElementById("ramadan-status-text");
+      const cdLabel = document.getElementById("ramadan-cd-label");
+      const cdValue = document.getElementById("ramadan-cd-value");
+      const barEl = document.getElementById("ramadan-progress-bar");
+      const pctEl = document.getElementById("ramadan-bar-pct");
+
+      let pct = 0;
+      suhurTile.style.borderColor = "var(--border-soft)";
+      iftarTile.style.borderColor = "var(--border-soft)";
+
+      if (nowSecs < fajrSecs) {
+        statusEl.textContent = t.ramadanStatusPre;
+        cdLabel.textContent = t.ramadanCdToSuhur;
+        cdValue.textContent = formatCountdown(fajrSecs - nowSecs);
+        suhurTile.style.borderColor = "#d4af37";
+        pct = 0;
+      } else if (nowSecs < maghribSecs) {
+        statusEl.textContent = t.ramadanStatusFast;
+        cdLabel.textContent = t.ramadanCdToIftar;
+        cdValue.textContent = formatCountdown(maghribSecs - nowSecs);
+        iftarTile.style.borderColor = "#d4af37";
+        pct = Math.min(100, Math.max(0, ((nowSecs - fajrSecs) / Math.max(1, maghribSecs - fajrSecs)) * 100));
+      } else {
+        statusEl.textContent = t.ramadanStatusDone;
+        cdLabel.textContent = t.ramadanCdNextSuhur;
+        cdValue.textContent = formatCountdown(fajrSecs + 24 * 3600 - nowSecs);
+        pct = 100;
+      }
+
+      barEl.style.width = `${pct.toFixed(1)}%`;
+      pctEl.textContent = `${Math.round(pct)}%`;
+    }
+
     function updateNextPrayerUI() {
       const localNow = getDatePartsInTimezone(state.timezone);
       document.getElementById("local-time-value").textContent =
@@ -1479,6 +1773,7 @@
       document.querySelectorAll(".prayer-row").forEach((el) => {
         el.classList.toggle("is-next", el.dataset.prayer === next.key);
       });
+      updateRamadanUI();
     }
 
     // =========================================================================
@@ -1528,19 +1823,33 @@
 
     function renderCalendar() {
       const t = TRANSLATIONS[state.lang];
-      document.getElementById("cal-title").textContent = t.calTitle;
+      document.getElementById("cal-title").textContent = state.calMode === "ramadan"
+        ? t.calModeRamadan
+        : t.calTitle;
       document.getElementById("cal-subtitle").textContent = state.isGpsMode
         ? `${t.gpsCityName} (${state.lat.toFixed(2)}, ${state.lng.toFixed(2)})`
         : formatCityName(state.city, state.country);
 
+      document.getElementById("cal-mode-prayer").textContent = t.calModePrayer;
+      document.getElementById("cal-mode-ramadan").textContent = t.calModeRamadan;
+      document.querySelectorAll(".cal-mode-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.calmode === state.calMode);
+      });
+
       document.getElementById("cal-month-label").textContent = formatMonthLabel(state.lang, t.locale, state.calYear, state.calMonth);
-      document.getElementById("th-day").textContent = t.thDay;
-      document.getElementById("th-fajr").textContent = t.prayersShort.Fajr;
-      document.getElementById("th-sunrise").textContent = t.prayersShort.Sunrise;
-      document.getElementById("th-dhuhr").textContent = t.prayersShort.Dhuhr;
-      document.getElementById("th-asr").textContent = t.prayersShort.Asr;
-      document.getElementById("th-maghrib").textContent = t.prayersShort.Maghrib;
-      document.getElementById("th-isha").textContent = t.prayersShort.Isha;
+
+      const theadRow = document.getElementById("cal-thead-row");
+      theadRow.innerHTML = "";
+      const headers = state.calMode === "ramadan"
+        ? [t.thDay, t.thImsak, t.prayersShort.Fajr, t.prayersShort.Maghrib, t.thFasting]
+        : [t.thDay, t.prayersShort.Fajr, t.prayersShort.Sunrise, t.prayersShort.Dhuhr, t.prayersShort.Asr, t.prayersShort.Maghrib, t.prayersShort.Isha];
+
+      headers.forEach((label, idx) => {
+        const th = document.createElement("th");
+        th.className = (idx === 0 ? "py-2.5 px-3" : "py-2.5 px-2") + " font-semibold muted-text whitespace-nowrap";
+        th.textContent = label;
+        theadRow.appendChild(th);
+      });
 
       const tbody = document.getElementById("cal-tbody");
       tbody.innerHTML = "";
@@ -1571,12 +1880,25 @@
         }
         tr.appendChild(dayTd);
 
-        PRAYER_KEYS.forEach((key) => {
-          const td = document.createElement("td");
-          td.className = "py-2.5 px-2 whitespace-nowrap";
-          td.textContent = cleanTime(item.timings && item.timings[key]);
-          tr.appendChild(td);
-        });
+        if (state.calMode === "ramadan") {
+          const imsakStr = cleanTime(item.timings && (item.timings.Imsak || item.timings.Fajr));
+          const fajrStr = cleanTime(item.timings && item.timings.Fajr);
+          const maghribStr = cleanTime(item.timings && item.timings.Maghrib);
+          const dur = formatFastDuration(fajrStr, maghribStr, t);
+          [imsakStr, fajrStr, maghribStr, dur.short].forEach((val, idx) => {
+            const td = document.createElement("td");
+            td.className = "py-2.5 px-2 whitespace-nowrap" + (idx === 2 ? " font-semibold brand-text" : "");
+            td.textContent = val;
+            tr.appendChild(td);
+          });
+        } else {
+          PRAYER_KEYS.forEach((key) => {
+            const td = document.createElement("td");
+            td.className = "py-2.5 px-2 whitespace-nowrap";
+            td.textContent = cleanTime(item.timings && item.timings[key]);
+            tr.appendChild(td);
+          });
+        }
         tbody.appendChild(tr);
       });
 
@@ -1739,6 +2061,19 @@
       document.getElementById("settings-sound-desc").textContent = t.settingsSoundDesc;
       document.getElementById("sound-toggle-btn").textContent = state.soundEnabled ? t.soundOn : t.soundOff;
       document.getElementById("sound-test-btn").textContent = t.soundTest;
+      document.getElementById("settings-ramadan-title").textContent = t.settingsRamadanTitle;
+      document.getElementById("settings-ramadan-desc").textContent = t.settingsRamadanDesc;
+      document.getElementById("ramadan-auto-btn").textContent = t.ramadanAuto;
+      document.getElementById("ramadan-on-btn").textContent = t.ramadanOn;
+      document.getElementById("ramadan-off-btn").textContent = t.ramadanOff;
+      document.querySelectorAll(".ramadan-mode-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.ramadan === state.ramadanMode);
+      });
+      document.getElementById("cal-mode-prayer").textContent = t.calModePrayer;
+      document.getElementById("cal-mode-ramadan").textContent = t.calModeRamadan;
+      document.querySelectorAll(".cal-mode-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.calmode === state.calMode);
+      });
 
       document.getElementById("city-name-text").textContent = state.isGpsMode
         ? `${t.gpsCityName} (${state.lat.toFixed(2)}, ${state.lng.toFixed(2)})`
@@ -1835,6 +2170,26 @@
       });
     });
 
+    document.querySelectorAll(".ramadan-mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.ramadanMode = btn.dataset.ramadan;
+        saveValue("namaz_ramadan_mode", state.ramadanMode);
+        document.querySelectorAll(".ramadan-mode-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.ramadan === state.ramadanMode);
+        });
+        updateRamadanUI();
+      });
+    });
+
+    document.querySelectorAll(".cal-mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.calMode = btn.dataset.calmode;
+        saveValue("namaz_cal_mode", state.calMode);
+        if (state.calDays.length > 0) renderCalendar();
+        else fetchMonthlyCalendar();
+      });
+    });
+
     document.getElementById("sound-toggle-btn").addEventListener("click", () => {
       state.soundEnabled = !state.soundEnabled;
       saveValue("namaz_sound", state.soundEnabled ? "1" : "0");
@@ -1916,7 +2271,7 @@
     applyTheme();
     renderAll();
     fetchPrayerTimes(state.city, state.country);
-    // Регистрация Service Worker (v6) для офлайн-доступа (PWA)
+    // Регистрация Service Worker (v8) для офлайн-доступа (PWA)
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});

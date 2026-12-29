@@ -1,7 +1,7 @@
 {
   "name": "Namoz Vaqtlari — Время Намаза",
   "short_name": "Namoz",
-  "description": "Prayer times, live Qibla compass, and monthly calendar for Uzbekistan and worldwide (Uzbek, Russian, English).",
+  "description": "Prayer times, Ramadan Suhoor & Iftar mode, live Qibla compass, and monthly calendar (Uzbek, Russian, English).",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0c1714",
