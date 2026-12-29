@@ -514,6 +514,26 @@
           Проверить сигнал
         </button>
       </div>
+
+      <!-- Мягкая вибрация при наведении на Киблу -->
+      <div class="surface-card rounded-2xl p-5 border shadow-sm">
+        <div class="flex items-center justify-between gap-4">
+          <div>
+            <h2 id="settings-vib-title" class="text-sm font-bold brand-text">Вибрация (Кибла)</h2>
+            <p id="settings-vib-desc" class="text-xs muted-text mt-0.5">
+              Короткий мягкий двойной отклик при точном наведении на Киблу (на телефонах с поддержкой вибрации).
+            </p>
+          </div>
+
+          <button id="vib-toggle-btn" type="button" class="surface-subtle rounded-xl border px-3.5 py-2 text-xs font-semibold brand-text shrink-0 cursor-pointer transition">
+            Вкл
+          </button>
+        </div>
+
+        <button id="vib-test-btn" type="button" class="mt-3.5 rounded-xl bg-[#0d3b2e] hover:bg-[#155c47] text-white text-xs font-semibold px-4 py-2 transition cursor-pointer">
+          Проверить вибрацию
+        </button>
+      </div>
     </section>
 
     <footer class="mt-10 pt-5 border-t text-center text-xs muted-text space-y-1.5" style="border-color: var(--border-soft);">
@@ -678,6 +698,10 @@
         soundOn: "Yoqilgan",
         soundOff: "Oʻchirilgan",
         soundTest: "Signalni sinash",
+        settingsVibTitle: "Tebranish (Qibla)",
+        settingsVibDesc: "Qiblaga aniq toʻgʻrilanganda qisqa mayin ikki marta tebranadi (qoʻllab-quvvatlovchi telefonlarda).",
+        vibTest: "Tebranishni sinash",
+        qiblaGpsAuto: "Aniq Qibla uchun GPS koordinatalari olinmoqda...",
         loading: "Yuklanmoqda...",
         fallbackStatus: "API ga ulanib boʻlmadi. Toshkent uchun zaxira jadval koʻrsatilmoqda (26-dekabr 2026).",
         errorCity: "Bu shahar topilmadi. Nomini ingliz tilida yozib koʻring.",
@@ -754,6 +778,10 @@
         soundOn: "Вкл",
         soundOff: "Выкл",
         soundTest: "Проверить сигнал",
+        settingsVibTitle: "Вибрация (Кибла)",
+        settingsVibDesc: "Короткий мягкий двойной отклик при точном наведении на Киблу (на телефонах с поддержкой вибрации).",
+        vibTest: "Проверить вибрацию",
+        qiblaGpsAuto: "Определяем точную геолокацию для Киблы...",
         loading: "Загрузка...",
         fallbackStatus: "Не удалось подключиться к API. Показан справочный график для Ташкента (26 декабря 2026).",
         errorCity: "Город не найден. Попробуйте ввести название на английском.",
@@ -830,6 +858,10 @@
         soundOn: "On",
         soundOff: "Off",
         soundTest: "Test chime",
+        settingsVibTitle: "Vibration (Qibla)",
+        settingsVibDesc: "Gentle double haptic pulse when aligned with the Qibla (on supported phones).",
+        vibTest: "Test vibration",
+        qiblaGpsAuto: "Detecting exact GPS location for Qibla...",
         loading: "Loading...",
         fallbackStatus: "Could not reach the API. Showing verified Tashkent reference times (26 Dec 2026).",
         errorCity: "City not found. Try entering the city and country in English.",
@@ -920,6 +952,9 @@
       activeTab: "today",
       theme: loadSaved("namaz_theme", "light"),
       soundEnabled: loadSaved("namaz_sound", "0") === "1",
+      vibrationEnabled: loadSaved("namaz_vibration", "1") === "1",
+      lastVibTime: 0,
+      qiblaGpsAttempted: false,
       lastAlertKey: "",
       lang: loadSaved("namaz_lang", detectSystemLang()),
       city: loadSaved("namaz_city", "Tashkent"),
@@ -975,6 +1010,19 @@
           osc.stop(start + 0.6);
         });
       } catch (e) {}
+    }
+
+    // Короткий мягкий двойной отклик (не резкий и не раздражающий)
+    function triggerGentleVibration(force) {
+      if (!force && !state.vibrationEnabled) return;
+      const nowMs = Date.now();
+      if (!force && nowMs - state.lastVibTime < 1400) return;
+      if (navigator.vibrate) {
+        try {
+          navigator.vibrate([20, 45, 30]);
+          state.lastVibTime = nowMs;
+        } catch (e) {}
+      }
     }
 
     function favKey(city, country) {
@@ -1251,8 +1299,8 @@
         glow.setAttribute("opacity", "1");
         mainCard.classList.add("compass-aligned-card");
         pointer.style.borderTopColor = "#10b981";
-        if (!state.wasAligned && state.liveCompassActive && navigator.vibrate) {
-          try { navigator.vibrate(45); } catch (e) {}
+        if (!state.wasAligned && state.liveCompassActive) {
+          triggerGentleVibration(false);
         }
         state.wasAligned = true;
       } else {
@@ -1493,7 +1541,24 @@
       });
 
       if (tabName === "calendar") fetchMonthlyCalendar();
-      if (tabName === "qibla") updateQiblaVisuals();
+      if (tabName === "qibla") {
+        updateQiblaVisuals();
+        if (!state.isGpsMode && !state.qiblaGpsAttempted && navigator.geolocation) {
+          state.qiblaGpsAttempted = true;
+          const t = TRANSLATIONS[state.lang];
+          const statusEl = document.getElementById("qibla-sensor-status");
+          statusEl.textContent = t.qiblaGpsAuto;
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              fetchByCoords(pos.coords.latitude, pos.coords.longitude);
+            },
+            () => {
+              statusEl.textContent = t.gpsDenied;
+            },
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+          );
+        }
+      }
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -1719,6 +1784,10 @@
       document.getElementById("settings-sound-desc").textContent = t.settingsSoundDesc;
       document.getElementById("sound-toggle-btn").textContent = state.soundEnabled ? t.soundOn : t.soundOff;
       document.getElementById("sound-test-btn").textContent = t.soundTest;
+      document.getElementById("settings-vib-title").textContent = t.settingsVibTitle;
+      document.getElementById("settings-vib-desc").textContent = t.settingsVibDesc;
+      document.getElementById("vib-toggle-btn").textContent = state.vibrationEnabled ? t.soundOn : t.soundOff;
+      document.getElementById("vib-test-btn").textContent = t.vibTest;
 
       document.getElementById("city-name-text").textContent = state.isGpsMode
         ? `${t.gpsCityName} (${state.lat.toFixed(2)}, ${state.lng.toFixed(2)})`
@@ -1823,6 +1892,14 @@
 
     document.getElementById("sound-test-btn").addEventListener("click", () => playSoftChime());
 
+    document.getElementById("vib-toggle-btn").addEventListener("click", () => {
+      state.vibrationEnabled = !state.vibrationEnabled;
+      saveValue("namaz_vibration", state.vibrationEnabled ? "1" : "0");
+      renderAll();
+    });
+
+    document.getElementById("vib-test-btn").addEventListener("click", () => triggerGentleVibration(true));
+
     document.getElementById("cal-prev-btn").addEventListener("click", () => {
       state.calMonth -= 1;
       if (state.calMonth < 1) { state.calMonth = 12; state.calYear -= 1; }
@@ -1896,7 +1973,7 @@
     applyTheme();
     renderAll();
     fetchPrayerTimes(state.city, state.country);
-    // Регистрация Service Worker (v4) для офлайн-доступа (PWA)
+    // Регистрация Service Worker (v5) для офлайн-доступа (PWA)
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
