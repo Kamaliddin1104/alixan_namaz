@@ -1612,12 +1612,58 @@
       closeCityModal();
       fetchPrayerTimes(cityInput, countryInput);
     });
+    let modalTimer;
     function openCityModal() {
-      document.getElementById("city-modal").classList.remove("hidden");
+      const m = document.getElementById("city-modal");
+      clearTimeout(modalTimer);
+      m.classList.remove("hidden");
+      void m.offsetHeight; // чтобы анимация стартовала из закрытого положения
+      m.classList.add("open");
+      document.documentElement.style.overflow = "hidden";
     }
     function closeCityModal() {
-      document.getElementById("city-modal").classList.add("hidden");
+      const m = document.getElementById("city-modal");
+      if (!m.classList.contains("open")) return;
+      m.classList.remove("open");
+      m.firstElementChild.style.transform = "";
+      m.firstElementChild.style.transition = "";
+      document.documentElement.style.overflow = "";
+      modalTimer = setTimeout(() => m.classList.add("hidden"), 500);
     }
+
+    // свайп вниз закрывает лист (только на телефонах и когда он прокручен в начало)
+    (function enableSheetSwipe() {
+      const sheet = document.getElementById("city-modal").firstElementChild;
+      let startY = null, startTime = 0, dy = 0;
+      sheet.addEventListener("touchstart", (e) => {
+        startY = null; dy = 0;
+        if (window.innerWidth >= 640 || e.touches.length !== 1) return;
+        for (let el = e.target; el && el !== sheet.parentElement; el = el.parentElement) {
+          if (el.scrollTop > 0) return;
+        }
+        startY = e.touches[0].clientY;
+        startTime = e.timeStamp;
+      }, { passive: true });
+      sheet.addEventListener("touchmove", (e) => {
+        if (startY === null) return;
+        dy = e.touches[0].clientY - startY;
+        if (dy <= 0) { sheet.style.transform = ""; return; }
+        e.preventDefault();
+        sheet.style.transition = "none";
+        sheet.style.transform = `translateY(${dy}px)`;
+      }, { passive: false });
+      const end = (e) => {
+        if (startY === null) return;
+        startY = null;
+        sheet.style.transition = "";
+        const fast = dy > 30 && dy / (e.timeStamp - startTime) > 0.5;
+        if (e.type === "touchend" && (dy > 120 || fast)) closeCityModal();
+        else sheet.style.transform = "";
+      };
+      sheet.addEventListener("touchend", end);
+      sheet.addEventListener("touchcancel", end);
+    })();
+
     document.getElementById("header-city-btn").addEventListener("click", openCityModal);
     document.getElementById("hero-city-btn").addEventListener("click", openCityModal);
     document.getElementById("city-modal-close").addEventListener("click", closeCityModal);

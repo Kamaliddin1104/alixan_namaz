@@ -1,4 +1,4 @@
-const CACHE_NAME = "namaz-times-v11";
+const CACHE_NAME = "namaz-times-v12";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./app.js", "./tailwind.css"];
 
 self.addEventListener("install", (event) => {
