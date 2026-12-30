@@ -16,3 +16,7 @@
 
 ## Контакты
 - Сообщить об ошибке · tg: @Mamadxanvv
+
+
+## v3.2
+Загрузите все файлы, включая `app.js` и `tailwind.css`. После новых Tailwind-классов пересоберите CSS: `npx tailwindcss@3.4.17 -i in.css -o tailwind.css --content index.html,app.js --minify` (`darkMode: 'class'`).

@@ -1,5 +1,5 @@
-const CACHE_NAME = "namaz-times-v9";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
+const CACHE_NAME = "namaz-times-v10";
+const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg", "./app.js", "./tailwind.css"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -10,17 +10,18 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k.startsWith("namaz-") && k !== CACHE_NAME).map((k) => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
 });
 
+// сначала сеть, кэш только без связи
 self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
-  const url = new URL(event.request.url);
-  if (url.origin === location.origin) {
-    event.respondWith(
-      caches.match(event.request).then((cached) => cached || fetch(event.request))
-    );
-  }
+  if (event.request.method !== "GET" || new URL(event.request.url).origin !== location.origin) return;
+  event.respondWith(
+    fetch(event.request).then((res) => {
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE_NAME).then((c) => c.put(event.request, copy)); }
+      return res;
+    }).catch(() => caches.match(event.request))
+  );
 });
