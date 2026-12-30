@@ -550,6 +550,25 @@
       });
     }
 
+    function readCache() {
+      try {
+        const c = JSON.parse(loadSaved("namaz_cache2", "[]"));
+        return Array.isArray(c) ? c : [];
+      } catch (e) { return []; }
+    }
+    function writeCache(key, pos, days) {
+      const data = days.map(({ timings, date: { gregorian: g, hijri: h }, meta }) => ({
+        timings,
+        date: {
+          gregorian: { day: g.day, year: g.year, month: { number: g.month.number } },
+          hijri: h && { day: h.day, year: h.year, month: { en: h.month.en, number: h.month.number } }
+        },
+        meta: { timezone: meta.timezone }
+      }));
+      const rest = readCache().filter((c) => c.key !== key);
+      saveValue("namaz_cache2", JSON.stringify([{ key, pos, data }, ...rest].slice(0, 12)));
+    }
+
     let loadSeq = 0;
     async function loadTimings(city, country, gps) {
       const my = ++loadSeq;
@@ -566,12 +585,19 @@
           p = getDatePartsInTimezone(data[0].meta.timezone);
           data = await fetchMonth(p.year, p.month, pos, gps ? null : country);
         }
-        saveValue("namaz_cache", JSON.stringify({ key: cacheKey, pos, data }));
+        writeCache(cacheKey, pos, data);
+        const now = getDatePartsInTimezone(data[0].meta.timezone);
+        if (now.day >= 20) {
+          const month = data;
+          fetchMonth(now.month === 12 ? now.year + 1 : now.year, (now.month % 12) + 1, pos, gps ? null : country)
+            .then((next) => writeCache(cacheKey, pos, month.concat(next)))
+            .catch(() => {});
+        }
       } catch (e) {
         error = e;
         try {
-          const c = JSON.parse(loadSaved("namaz_cache", "null"));
-          if (c && c.key === cacheKey) { data = c.data; pos = c.pos; offline = true; }
+          const c = readCache().find((x) => x.key === cacheKey);
+          if (c) { data = c.data; pos = c.pos; offline = true; }
         } catch (_) {}
       }
       if (my !== loadSeq) return;
@@ -807,7 +833,7 @@
       let heading = null;
       if (typeof event.webkitCompassHeading === "number" && !Number.isNaN(event.webkitCompassHeading)) {
         heading = event.webkitCompassHeading;
-      } else if (event.absolute && typeof event.alpha === "number") {
+      } else if ((event.absolute || event.type === "deviceorientationabsolute") && typeof event.alpha === "number") {
         heading = (360 - event.alpha + (screen.orientation?.angle || 0)) % 360;
       }
       if (heading === null) return;
